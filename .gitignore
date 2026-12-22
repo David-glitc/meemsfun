@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+coverage/
+.wrangler/
+.next/
+apps/web/out/
+apps/api/data/
+*.tsbuildinfo
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+
+# Formal tools
+.cache/
+docs/formal/states/
+docs/formal/*.dot
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Film masters (rendered from design/film)
+design/film/out/
+
+# Old launch film: no page uses it
+apps/web/public/assets/film/launch.mp4

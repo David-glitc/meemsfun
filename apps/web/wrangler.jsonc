@@ -1,0 +1,47 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "meems-web",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/assets/film/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "LAUNCHPAD", "class_name": "LaunchpadObject" }]
+  },
+  // Usage counts. Query them in Cloudflare under Workers Analytics Engine, dataset meems_events.
+  "analytics_engine_datasets": [{ "binding": "ANALYTICS", "dataset": "meems_events" }],
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LaunchpadObject"] }],
+  // Public values only. Secrets (wrangler secret put): SOLANA_RPC_URL, JUPITER_API_KEY, ADMIN_TOKEN,
+  // ALERT_WEBHOOK (optional: Discord or Slack, told when Solana or Jupiter stops answering).
+  // Launches open on mainnet only when the vault, both curve configs and LAUNCHES_OPEN="true" are set.
+  "vars": {
+    "SOLANA_CLUSTER": "mainnet-beta",
+    "MEEMS_TREASURY_VAULT": "BqyJoyWPe7vCuEhWUDkVWhZbvsxXCUjt29iXYkBdQvXN",
+    "MEEMS_DBC_QUICK": "GTynauVgQ2G1J5UZ64PAqa8UkBtu4soZpubZgdxDoFuc",
+    "MEEMS_DBC_STANDARD": "3Z7PAbEpse56mdmgk9Cr4rvVJMPcMKTZARgURhue3sGt",
+    "MEEMS_DBC_HIGH": "2QA2xpQXQn9NMh97UKEL2qC1Lh1TWtjk4MFFYpyw4PS3",
+    // D21: set by `bun scripts/go-live.ts hook` once the expiry hook is deployed. Empty means off.
+    "MEEMS_HOOK_PROGRAM": "",
+    "MEEMS_DBC_HOOK": "",
+    "MEEM_MINT": "",
+    "PRIVY_APP_ID": "cmx7t625m00mf0glecnsk4dq2",
+    "LAUNCHES_OPEN": "true",
+    "SWAP_FEE_ACCOUNT": "6mAuRrM2qHZ9a2KqYDjSgPjoeG8BRpuESL7ujDnBJZ3m"
+  },
+  "routes": [
+    {
+      "pattern": "meems.fun",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.meems.fun",
+      "custom_domain": true
+    }
+  ]
+}

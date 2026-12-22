@@ -1,0 +1,6 @@
+# Pinned dependencies, fetched by script/install-deps.sh
+lib/
+# Foundry output
+out/
+cache/
+broadcast/

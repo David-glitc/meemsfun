@@ -1,0 +1,322 @@
+/*
+ * Pitch deck (/deck). Full-viewport slides with CSS scroll-snap, one slide per printed page.
+ * Uses raw palette tokens so the deck stays near-black in the light theme too.
+ */
+
+html:has(.deck) {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: var(--top-bar-height);
+}
+
+.deck {
+  color-scheme: dark;
+  color: var(--paper);
+}
+
+.deck-slide {
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - var(--top-bar-height));
+  padding: var(--space-7) var(--gutter);
+  scroll-snap-align: start;
+  border-bottom: 1px solid var(--line);
+}
+
+.deck-slide[data-tone="title"] {
+  background: radial-gradient(ellipse 60% 50% at 50% 100%, rgb(182 255 0 / 0.1), transparent 70%);
+}
+
+.deck-slide-inner {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+.deck-kicker {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--muted);
+}
+
+.deck-count {
+  color: var(--acid);
+}
+
+.deck-display {
+  margin: 0;
+  font-size: clamp(3rem, 9vw, 7.5rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.deck-h {
+  margin: 0;
+  font-size: clamp(2.25rem, 5.5vw, 4.5rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.deck-lede {
+  max-width: 30ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-h2);
+  line-height: var(--leading-heading);
+}
+
+.deck-url {
+  margin: 0;
+  font-size: var(--text-h3);
+  font-weight: var(--font-weight-semibold);
+}
+
+.deck a {
+  color: var(--acid);
+  text-underline-offset: 3px;
+}
+
+.deck-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4);
+  max-width: 48ch;
+  margin: 0;
+  font-size: var(--text-h3);
+  color: var(--muted);
+}
+
+.deck-stat-n {
+  margin: 0;
+  color: var(--acid);
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+}
+
+.deck-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--text-h3);
+}
+
+.deck-list-big {
+  gap: var(--space-3);
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+}
+
+.deck-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.deck-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.deck-grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.deck-grid-4 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.deck-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.deck-card h3,
+.deck-steps h3 {
+  margin: 0;
+  font-size: var(--text-h3);
+  font-weight: var(--font-weight-semibold);
+}
+
+.deck-card p,
+.deck-steps p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.deck-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck-steps li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-top: 2px solid var(--acid);
+  background: var(--ink-900);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.deck-step-n {
+  color: var(--acid);
+  font-size: var(--text-h2);
+  font-weight: var(--font-weight-semibold);
+}
+
+.deck-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.deck-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body);
+}
+
+.deck-table th,
+.deck-table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  vertical-align: top;
+}
+
+.deck-table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.deck-table thead th {
+  color: var(--muted);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-micro);
+  text-transform: uppercase;
+}
+
+.deck-table tbody th {
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.deck-table td {
+  color: var(--sand);
+}
+
+.deck-table-compare td[data-us] {
+  color: var(--acid);
+  background: rgb(182 255 0 / 0.06);
+}
+
+.deck-chip {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  color: var(--acid);
+  background: rgb(182 255 0 / 0.12);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-micro);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.deck-chip[data-off] {
+  color: var(--gold);
+  background: rgb(245 197 66 / 0.12);
+}
+
+.deck-road {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck-road li {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.deck-road .meems-label {
+  color: var(--muted);
+}
+
+.deck-road li:first-child .meems-label {
+  color: var(--acid);
+}
+
+.deck-road p {
+  margin: 0;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+}
+
+.deck-note {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+.deck-source {
+  max-width: 80ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.deck-todo {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--gold);
+  border: 1px dashed var(--gold);
+  border-radius: var(--radius-sm);
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 0;
+  }
+
+  html:has(.deck) {
+    scroll-snap-type: none;
+  }
+
+  body:has(.deck) > :not(main),
+  body:has(.deck)::before,
+  body:has(.deck)::after,
+  main:has(.deck) > :not(.deck) {
+    display: none;
+  }
+
+  body:has(.deck) {
+    background: var(--ink-950);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .deck-slide {
+    min-height: 100vh;
+    break-after: page;
+    break-inside: avoid;
+    border-bottom: 0;
+  }
+}

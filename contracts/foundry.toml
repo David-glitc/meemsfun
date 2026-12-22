@@ -1,0 +1,32 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc = "0.8.26"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 800
+via_ir = false
+bytecode_hash = "none"
+ffi = false
+auto_detect_remappings = false
+remappings = [
+  "v4-core/=lib/v4-core/",
+  "solmate/=lib/solmate/",
+  "@openzeppelin/=lib/openzeppelin-contracts/",
+  "forge-std/=lib/forge-std/src/",
+]
+
+[profile.default.fuzz]
+runs = 512
+seed = "0x4d45454d53"
+
+[profile.default.invariant]
+runs = 64
+depth = 300
+fail_on_revert = true
+
+[fmt]
+line_length = 110

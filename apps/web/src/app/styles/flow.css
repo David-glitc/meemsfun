@@ -1,0 +1,259 @@
+/* Where the creator's fees go: one source on the left, a band for each person paid. */
+
+.flow {
+  --flow-creator: var(--acid);
+  --flow-pot: var(--paper);
+  display: grid;
+  grid-template-columns: minmax(84px, 0.85fr) minmax(0, 1fr);
+  min-width: 0;
+}
+
+.flow-drawing {
+  position: relative;
+  height: var(--flow-height);
+  padding-left: 5px;
+}
+
+.flow-drawing::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: var(--flow-source);
+  border-radius: 3px;
+  background: var(--text-primary);
+  content: "";
+}
+
+.flow-drawing svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.flow [data-tone="creator"] {
+  --tone: var(--flow-creator);
+}
+
+.flow [data-tone="pot"] {
+  --tone: var(--flow-pot);
+}
+
+.flow-band {
+  fill: var(--tone);
+  opacity: 0.3;
+  transition:
+    d 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms var(--ease-out);
+}
+
+.flow g:hover .flow-band {
+  opacity: 0.45;
+}
+
+.flow-lane,
+.flow-pipe {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.flow-lane {
+  stroke: var(--tone);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-dasharray: 14 150;
+  opacity: 0.9;
+  pointer-events: none;
+  transition: d 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: flow-run 3.6s linear infinite;
+}
+
+.flow-pipe {
+  stroke: var(--text-secondary);
+  stroke-width: 1.5px;
+  stroke-dasharray: 2 6;
+  opacity: 0.45;
+}
+
+@keyframes flow-run {
+  to {
+    stroke-dashoffset: -164px;
+  }
+}
+
+.flow-source {
+  position: absolute;
+  top: calc(var(--flow-source) / 2);
+  left: 16px;
+  display: grid;
+  margin: 0;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.flow-source strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.flow-source span {
+  font-size: var(--text-micro);
+  font-weight: 600;
+}
+
+.flow-parts {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-parts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.flow-parts i {
+  flex: none;
+  width: 5px;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--tone);
+}
+
+.flow-parts [data-none="true"] {
+  opacity: 0.5;
+}
+
+.flow-parts [data-none="true"] i {
+  height: 3px;
+}
+
+.flow-parts [data-tone="soon"] {
+  color: var(--text-secondary);
+}
+
+.flow-parts [data-tone="soon"] i {
+  height: 5px;
+  border: 1px solid currentColor;
+  background: none;
+}
+
+.flow-who {
+  flex: 1;
+  min-width: 0;
+}
+
+.flow-who > strong,
+.flow-who > span,
+.flow-share > * {
+  display: block;
+}
+
+.flow-who > strong {
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.flow-who > span,
+.flow-share > span {
+  color: var(--text-secondary);
+  font-size: var(--text-micro);
+  line-height: 1.35;
+}
+
+.flow-share {
+  text-align: right;
+}
+
+.flow-share > strong {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.flow-card {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.flow-card header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.flow-card h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.flow-card > p,
+.flow-card header span {
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+}
+
+html[data-theme="light"] .flow {
+  --flow-creator: var(--live-paper);
+  --flow-pot: var(--ink-950);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-lane {
+    animation: none;
+  }
+}
+
+.first-bag {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+}
+
+.first-bag strong {
+  color: var(--text-primary);
+}
+
+.flow-card > p a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.flow-source strong,
+.flow-source span {
+  color: var(--text-primary);
+}
+
+.flow-who small {
+  display: none;
+}
+
+.first-bag > span:first-child {
+  flex: none;
+}
+
+.first-bag > span:last-child {
+  text-align: right;
+}
+
+.first-bag strong {
+  display: block;
+}

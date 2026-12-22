@@ -1,0 +1,8 @@
+/trade /markets 301
+/portfolio /u 301
+/leaderboard /board 301
+/traders /board?board=traders 301
+/archive /graveyard 301
+/expiring /markets?feed=ending 301
+/market/* /markets 301
+/creator/* /board?board=creators 301

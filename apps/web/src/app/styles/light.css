@@ -1,0 +1,265 @@
+/*
+ * Light theme. Applies when <html data-theme="light">.
+ * Raw palette tokens (--ink-*, --paper, --acid) stay unchanged. Only semantic tokens and the
+ * few hardcoded dark values that would become unreadable are overridden here.
+ */
+
+/* ---------- Semantic tokens ---------- */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --surface-base: #f6f6f1;
+  --surface-raised: #ffffff;
+  --surface-input: #ecece5;
+  --surface-deep: #efefe8;
+  --surface-glass: rgb(246 246 241 / 0.86);
+  --border-default: #deded5;
+  --border-hover: #bdbdb2;
+  --text-primary: #0b0b0d;
+  --text-secondary: #5c5c57;
+  --text-inverse: #0b0b0d;
+  --sand: #5c5c57;
+
+  /* Acid is a fill here. Acid text on light surfaces uses the paper signals. */
+  --signal-live: var(--live-paper);
+  --signal-live-bright: var(--live-paper);
+  --signal-live-deep: var(--live-paper);
+  --signal-expiry: var(--expiry-paper);
+  --signal-info: var(--info-paper);
+  --signal-archive: #5c5c57;
+  --signal-danger: var(--expiry-paper);
+  --signal-down: #c4142b;
+
+  --fill-live: rgb(45 90 0 / 0.1);
+  --fill-expiry: rgb(184 50 20 / 0.1);
+  --fill-info: rgb(91 33 182 / 0.1);
+
+  /* Neutral shadows only. No green or purple glow on light. */
+  --border-glow: #bdbdb2;
+  --border-glow-purple: #bdbdb2;
+  --glow-live: 0 1px 2px rgb(11 11 13 / 0.08);
+  --glow-purple: 0 1px 2px rgb(11 11 13 / 0.08);
+  --shadow-acid: 0 6px 18px -8px rgb(11 11 13 / 0.2);
+  --shadow-acid-hover: 0 10px 24px -8px rgb(11 11 13 / 0.26);
+  --shadow-light: 0 6px 18px -8px rgb(11 11 13 / 0.18), 0 1px 3px rgb(11 11 13 / 0.08);
+  --shadow-light-hover: 0 10px 24px -8px rgb(11 11 13 / 0.22), 0 2px 6px rgb(11 11 13 / 0.1);
+  --shadow-card: 0 1px 2px rgb(11 11 13 / 0.06), 0 10px 28px -16px rgb(11 11 13 / 0.22);
+  --shadow-card-hover: 0 16px 36px -16px rgb(11 11 13 / 0.3), 0 0 0 1px var(--border-hover);
+  --shadow-card-purple: 0 16px 36px -16px rgb(11 11 13 / 0.3), 0 0 0 1px var(--border-hover);
+  --shadow-overlay: 0 24px 60px rgb(11 11 13 / 0.22);
+}
+
+/* ---------- Page chrome ---------- */
+
+/* The dark mist and dot grid are removed on light. */
+html[data-theme="light"] body::before,
+html[data-theme="light"] body::after {
+  display: none;
+}
+
+/* These stay dark: the bar and the prompt carry the white logo, the other two are night scenes. */
+html[data-theme="light"] :is(.site-header, .install-banner, .clock-scene, .remix) {
+  --surface-base: #060607;
+  --surface-raised: #111114;
+  --surface-input: #1a1a1f;
+  --surface-deep: #0a0a0c;
+  --surface-glass: rgb(6 6 7 / 0.78);
+  --border-default: #222228;
+  --border-hover: #3b3b48;
+  --text-primary: #f4f4f0;
+  --text-secondary: #8e8e8a;
+  --text-inverse: #060607;
+  --sand: #b8b8b2;
+  --signal-live: #b6ff00;
+  --signal-live-bright: #b6ff00;
+  --signal-live-deep: #8acc00;
+  --signal-expiry: #ff5a36;
+  --signal-info: #8b5cf6;
+  --signal-archive: #b8b8b2;
+  --signal-danger: #ff5a36;
+  --signal-down: #ff4d5e;
+  --fill-live: rgb(182 255 0 / 0.12);
+  --fill-expiry: rgb(255 90 54 / 0.14);
+  --fill-info: rgb(139 92 246 / 0.16);
+  --border-glow: rgb(182 255 0 / 0.36);
+  --border-glow-purple: rgb(182 255 0 / 0.36);
+  --glow-live: 0 0 28px rgb(182 255 0 / 0.34);
+  --glow-purple: 0 0 28px rgb(139 92 246 / 0.34);
+  --shadow-overlay: 0 24px 80px rgb(0 0 0 / 0.72);
+  --shadow-card: inset 0 1px 0 rgb(244 244 240 / 0.05), 0 14px 36px -18px rgb(0 0 0 / 0.78);
+  color: var(--text-primary);
+  color-scheme: dark;
+}
+
+html[data-theme="light"] .floating-nav-pill {
+  background: #0a0a0c;
+}
+
+html[data-theme="light"] .coin-avatar-fallback {
+  background: #0a0a0c;
+}
+
+/* ---------- Navigation, dock and trade dock ---------- */
+html[data-theme="light"] .dock,
+html[data-theme="light"] .trade-dock {
+  background: rgb(255 255 255 / 0.94);
+}
+
+html[data-theme="light"] .dock a[aria-current="page"],
+html[data-theme="light"] .dock-glyph,
+html[data-theme="light"] .site-nav a:hover,
+html[data-theme="light"] .brand-wordmark,
+html[data-theme="light"] .powered-badge:hover,
+html[data-theme="light"] .nav-user-chip {
+  color: var(--text-primary);
+}
+
+html[data-theme="light"] .dock a[aria-current="page"] {
+  color: var(--live-paper);
+}
+
+html[data-theme="light"] .nav-user-dot {
+  border-color: #ffffff;
+}
+
+/* ---------- Buttons ---------- */
+html[data-theme="light"] .btn-secondary {
+  color: var(--text-primary);
+}
+
+html[data-theme="light"] .btn-light {
+  background: #ffffff;
+  border-color: var(--border-hover);
+}
+
+html[data-theme="light"] .btn-primary {
+  border-color: var(--border-hover);
+}
+
+/* Filled toggles and picks: dark fill when checked, so the state reads on a light page. */
+html[data-theme="light"] .switch input:checked + span,
+html[data-theme="light"] .slippage-picks input:checked + span,
+html[data-theme="light"] .segments-row input:checked + span {
+  background: var(--ink-950);
+  color: var(--paper);
+}
+
+/* ---------- Borders on hardcoded white-alpha lines ---------- */
+html[data-theme="light"] .install-banner,
+html[data-theme="light"] .floating-nav-pill,
+html[data-theme="light"] .site-header[data-landing="false"] .floating-nav-pill,
+html[data-theme="light"] .trade-dock,
+html[data-theme="light"] .dock,
+html[data-theme="light"] .btn,
+html[data-theme="light"] .powered-badge,
+html[data-theme="light"] .sheet,
+html[data-theme="light"] .piece-link .meem-media,
+html[data-theme="light"] .loading-line,
+html[data-theme="light"] .nav-user-chip,
+html[data-theme="light"] .auth-dialog-close,
+html[data-theme="light"] .auth-tabs,
+html[data-theme="light"] .auth-social-btn,
+html[data-theme="light"] .auth-email-row input,
+html[data-theme="light"] .auth-wallet-btn,
+html[data-theme="light"] .auth-no-wallet,
+html[data-theme="light"] .auth-install-card,
+html[data-theme="light"] .auth-address-box,
+html[data-theme="light"] .profile-badge,
+html[data-theme="light"] .sales-band,
+html[data-theme="light"] .sales-pair {
+  border-color: var(--border-default);
+}
+
+html[data-theme="light"] .auth-divider::after {
+  background: var(--border-default);
+}
+
+html[data-theme="light"] .flywheel-track,
+html[data-theme="light"] .flywheel-pill {
+  stroke: var(--border-default);
+}
+
+/* ---------- Text that was light on dark ---------- */
+html[data-theme="light"] .btn-secondary,
+html[data-theme="light"] .auth-profile-name,
+html[data-theme="light"] .auth-install-card,
+html[data-theme="light"] .auth-tab:hover:not([aria-selected="true"]),
+html[data-theme="light"] .profile-badge[data-tone="survivor"] {
+  color: var(--text-primary);
+}
+
+/* Falling and sell states: violet and ember were lifted towards paper for dark, so use paper signals. */
+html[data-theme="light"] .metric-delta[data-delta="down"],
+html[data-theme="light"] .pressure-sell,
+html[data-theme="light"] [data-bad="true"] {
+  color: var(--expiry-paper);
+}
+
+html[data-theme="light"] .tier-badge[data-accent="purple"],
+html[data-theme="light"] .clock-chip[data-phase="ending"],
+html[data-theme="light"] .life[data-phase="ending"] .life-clock {
+  color: var(--info-paper);
+}
+
+/* ---------- Acid text on light surfaces ---------- */
+html[data-theme="light"] .brand-version,
+html[data-theme="light"] .install-steps svg,
+html[data-theme="light"] .auth-tab-badge,
+html[data-theme="light"] .auth-link-btn,
+html[data-theme="light"] .auth-wallet-tag,
+html[data-theme="light"] .auth-install-arrow,
+html[data-theme="light"] .auth-handle-chip,
+html[data-theme="light"] .social-pill:hover,
+html[data-theme="light"] .coin-tab[data-active="true"],
+html[data-theme="light"] .coin-tab[data-active="true"] .coin-tab-badge,
+html[data-theme="light"] .pot-figure,
+html[data-theme="light"] .curve-done-title,
+html[data-theme="light"] .lore-eyebrow,
+html[data-theme="light"] .lore-source-link,
+html[data-theme="light"] .top-face .crown,
+html[data-theme="light"] .king-role,
+html[data-theme="light"] .places li[data-on="true"],
+html[data-theme="light"] .ticket-clock,
+html[data-theme="light"] .naming-ticker,
+html[data-theme="light"] .run-pill[data-on="true"] .run-pill-name,
+html[data-theme="light"] .earn-totals div:first-child dd,
+html[data-theme="light"] .earn-picture,
+html[data-theme="light"] .tier-badge[data-accent="acid"],
+html[data-theme="light"] .metric-delta[data-delta="up"],
+html[data-theme="light"] .pressure-buy,
+html[data-theme="light"] .status-chip[data-tone="live"] {
+  color: var(--live-paper);
+}
+
+/* Acid focus and selection rings are too faint on white. Use the live paper signal. */
+html[data-theme="light"] .auth-email-row input:focus,
+html[data-theme="light"] .naming:focus-within,
+html[data-theme="light"] .run-pill[data-on="true"] {
+  border-color: var(--live-paper);
+}
+
+html[data-theme="light"] .amount-line input,
+html[data-theme="light"] .composer textarea,
+html[data-theme="light"] .naming input {
+  caret-color: var(--text-primary);
+}
+
+/* ---------- Landing ---------- */
+/* Acid words vanish on paper, so the second line takes a deeper green. */
+html[data-theme="light"] .hero-title span + span {
+  color: color-mix(in srgb, var(--live-paper) 55%, var(--acid));
+}
+
+html[data-theme="light"] :is(.hero-say, .trade-dock) .btn:not(.btn-primary) {
+  background: var(--ink-950);
+  color: var(--paper);
+}
+
+html[data-theme="light"] .fees-scene li[data-tone="paper"] {
+  background: var(--ink-950);
+  color: var(--paper);
+}
+
+html[data-theme="light"] .fact[data-toy="clock"] {
+  --tile: #ffffff;
+}

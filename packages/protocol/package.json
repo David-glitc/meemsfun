@@ -1,0 +1,13 @@
+{
+  "name": "@meems/protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./reward-math": "./src/reward-math.ts",
+    "./market-lifecycle": "./src/market-lifecycle.ts",
+    "./invariants": "./src/invariants.ts",
+    "./simulator": "./src/simulator.ts",
+    "./launchpad": "./src/launchpad.ts"
+  }
+}

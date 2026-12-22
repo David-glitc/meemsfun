@@ -1,0 +1,23 @@
+[package]
+name = "meems-expiry-hook"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-alloc Pinocchio Token-2022 transfer hook that refuses every transfer of a meemcoin after its run ends."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+pinocchio = "0.8"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
+overflow-checks = true
