@@ -775,27 +775,10 @@
   margin-bottom: 0;
 }
 
-/* Stake and ambassadors */
-.stake-page,
+/* Ambassadors */
 .ambassadors {
   display: grid;
   gap: var(--space-6);
-}
-.stake-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-small);
-}
-.stake-table th,
-.stake-table td {
-  padding: 0.75rem 0.5rem;
-  text-align: left;
-  vertical-align: top;
-  border-bottom: 1px solid var(--border-default);
-}
-.stake-table td:last-child {
-  color: var(--text-secondary);
-  white-space: nowrap;
 }
 .ambassador-grid {
   display: grid;

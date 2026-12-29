@@ -9,14 +9,7 @@ import { configQuery } from "@/lib/api";
 export function MeemChart(): ReactNode {
   const mint = useQuery(configQuery).data?.meemMint;
   if (!mint) {
-    return (
-      <div
-        className="chart-frame chart-placeholder"
-        role="status"
-      >
-        <p className="quiet">The $MEEMS chart shows here once it launches.</p>
-      </div>
-    );
+    return null;
   }
   return (
     <>

@@ -9,6 +9,7 @@ import { InstallBanner, InstallButton } from "@/components/install";
 import { MegaFooter } from "@/components/landing/mega-footer";
 import { POWERED_BY } from "@/components/logos";
 import { FOOTER_LINKS, liveSocials, RESOURCE_LINKS } from "@/components/more-links";
+import { MoreMenu } from "@/components/more-menu";
 import { Onboarding } from "@/components/onboarding";
 import { ConnectWalletButton } from "@/components/privy-wallet";
 import { WaitNotice } from "@/components/states";
@@ -157,6 +158,7 @@ export function AppShell({ children }: { readonly children: ReactNode }): ReactN
             {isLanding ? (
               <>
                 <ThemeButton />
+                <MoreMenu key={pathname} />
                 <Link
                   href="/markets"
                   className="btn btn-small btn-primary"
@@ -175,6 +177,7 @@ export function AppShell({ children }: { readonly children: ReactNode }): ReactN
                   <DockIcon name="board" />
                 </Link>
                 <ThemeButton />
+                <MoreMenu key={pathname} />
                 <ConnectWalletButton />
               </>
             )}

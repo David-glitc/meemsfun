@@ -968,7 +968,7 @@ body:has(.launch-bar) .install-banner {
   font-weight: 700;
 }
 
-.staking h1 {
+.staking h2 {
   max-width: 12ch;
   font-size: clamp(3rem, 8vw, 6.5rem);
   font-weight: 700;
@@ -1694,4 +1694,78 @@ body:has(.launch-bar) .install-banner {
 
 .extras-inline {
   padding: var(--space-3) 0 0;
+}
+
+/* ---------- Earn: two sections ---------- */
+.earn-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.section-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.section-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.earn-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.earn {
+  gap: var(--space-7);
+}
+
+.earn-section > h2,
+.earn > .earn-head {
+  margin: 0;
+}
+
+.earn-section > .earn-now {
+  margin-top: 0;
+}
+
+.earn .staking.staking {
+  min-height: 0;
+}
+
+.stake-uses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-4);
+}
+
+.stake-uses > div {
+  padding: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.stake-uses dt {
+  font-weight: 600;
+}
+
+.stake-uses dt span {
+  color: var(--text-secondary);
+}
+
+.stake-uses dd {
+  color: var(--text-secondary);
+  font-size: var(--text-small);
 }

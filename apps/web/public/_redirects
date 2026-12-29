@@ -6,3 +6,4 @@
 /expiring /markets?feed=ending 301
 /market/* /markets 301
 /creator/* /board?board=creators 301
+/stake /earn#stake 301

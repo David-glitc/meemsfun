@@ -188,8 +188,6 @@ Figures are those cited in our docs, with their source and date. We have no mark
 
 ## Go to market
 
-Draft. TODO: founder to confirm channels and dates.
-
 - Launch $MEEMS on the MEEMS `HIGH` curve, on the same terms as every coin, as the first public proof of the launch path.
 - Lead with the hold-time problem and the 58-second figure, always with its source.
 - Creators first: one-step launch from a post, a fixed fee share and 25% of restreams of their coin.
@@ -239,10 +237,6 @@ MEEMS takes no presale, no private allocation and no listing fee.
 - Permanent media storage (D8).
 - Treasury moved to a multisig or KMS.
 - EVM launch factory, after an audit (D15).
-
-## Team
-
-TODO: founder names and links.
 
 ## Run locally
 
@@ -329,22 +323,6 @@ Start with [docs/11-product.md](docs/11-product.md), [docs/10-launchpad.md](docs
 **Server.** Writes accept only same-origin requests and are rate limited. Every launch, trade, restream and burn is accepted only after the server reads the confirmed transaction on chain. No secrets are stored in this repository.
 
 **Reporting a vulnerability.** Open a private GitHub security advisory on this repository. Please do not open a public issue.
-
-## License
-
-TODO: choose a license.
-
-## Previous hackathon wins
-
-TODO.
-
-## Previous grants
-
-TODO.
-
-## Public mentions
-
-TODO.
 
 ## Token flywheel
 

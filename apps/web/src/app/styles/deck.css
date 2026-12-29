@@ -47,7 +47,7 @@ html:has(.deck) {
 
 .deck-display {
   margin: 0;
-  font-size: clamp(3rem, 9vw, 7.5rem);
+  font-size: clamp(2.5rem, 7.5vw, 6rem);
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
@@ -55,7 +55,7 @@ html:has(.deck) {
 
 .deck-h {
   margin: 0;
-  font-size: clamp(2.25rem, 5.5vw, 4.5rem);
+  font-size: clamp(1.875rem, 4.6vw, 3.5rem);
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
@@ -65,8 +65,9 @@ html:has(.deck) {
   max-width: 30ch;
   margin: 0;
   color: var(--muted);
-  font-size: var(--text-h2);
-  line-height: var(--leading-heading);
+  font-size: clamp(1.125rem, 2.2vw, 1.625rem);
+  line-height: 1.4;
+  text-wrap: pretty;
 }
 
 .deck-url {
@@ -94,7 +95,7 @@ html:has(.deck) {
 .deck-stat-n {
   margin: 0;
   color: var(--acid);
-  font-size: clamp(3rem, 8vw, 6rem);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: var(--font-weight-semibold);
   line-height: 1;
   letter-spacing: var(--tracking-display);
@@ -282,17 +283,64 @@ html:has(.deck) {
   font-size: var(--text-small);
 }
 
-.deck-todo {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  color: var(--gold);
-  border: 1px dashed var(--gold);
-  border-radius: var(--radius-sm);
+.deck-nav {
+  position: sticky;
+  top: var(--top-bar-height);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--gutter);
+  background: var(--ink-950);
+}
+
+.deck-nav-slides {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.deck-nav a {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.deck-nav a:hover {
+  color: var(--paper);
+}
+
+.deck-nav .deck-nav-pdf {
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  color: var(--acid);
+  font-weight: var(--font-weight-semibold);
+}
+
+.deck-card p.deck-stat-n {
+  color: var(--acid);
+}
+
+@media (max-width: 640px) {
+  .deck-table tbody th {
+    white-space: normal;
+  }
 }
 
 @media print {
+  .deck-nav {
+    display: none;
+  }
+
   @page {
-    size: landscape;
+    size: 13.333in 7.5in;
     margin: 0;
   }
 
@@ -308,15 +356,23 @@ html:has(.deck) {
   }
 
   body:has(.deck) {
+    min-height: 0;
+    padding: 0;
     background: var(--ink-950);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
 
   .deck-slide {
-    min-height: 100vh;
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
     break-after: page;
     break-inside: avoid;
     border-bottom: 0;
+  }
+
+  .deck-slide:last-child {
+    break-after: auto;
   }
 }

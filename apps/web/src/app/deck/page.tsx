@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 /*
  * Pitch deck. Every figure here comes from docs/10-launchpad.md or docs/11-product.md, with its
- * source and date. Founder TODOs are rendered visibly so nobody presents a placeholder by mistake.
+ * source and date.
  * Slides stack vertically with CSS scroll-snap; print gives one slide per page (styles/deck.css).
  */
 
@@ -42,14 +42,6 @@ function Slide({ n, label, children, tone = "plain" }: SlideProps): ReactNode {
         {children}
       </div>
     </section>
-  );
-}
-
-function Todo({ children }: { readonly children: ReactNode }): ReactNode {
-  return (
-    <p className="deck-todo">
-      <span className="meems-label">TODO · founder</span> {children}
-    </p>
   );
 }
 
@@ -122,6 +114,29 @@ const ROADMAP = [
 export default function DeckPage(): ReactNode {
   return (
     <div className="deck">
+      <nav
+        className="deck-nav"
+        aria-label="Slides"
+      >
+        <span className="deck-nav-slides">
+          {Array.from({ length: TOTAL }, (_, i) => i + 1).map((n) => (
+            <a
+              key={n}
+              href={`#slide-${n}`}
+              className="meems-numeric"
+            >
+              {n}
+            </a>
+          ))}
+        </span>
+        <a
+          className="deck-nav-pdf"
+          href="/meems-deck.pdf"
+          download
+        >
+          PDF
+        </a>
+      </nav>
       <Slide
         n={1}
         label="MEEMS"
@@ -247,7 +262,6 @@ export default function DeckPage(): ReactNode {
           The clock is run by MEEMS, not enforced on Solana. <Link href="/trust">/trust</Link> says
           exactly what you are trusting.
         </p>
-        {/* TODO(founder): add product screenshots once real ones exist under public/assets. */}
       </Slide>
 
       <Slide
@@ -425,10 +439,6 @@ export default function DeckPage(): ReactNode {
           <li>Three mainnet launch settings created and read back, 48 of 48 checks passed.</li>
           <li>Expiry hook written and reviewed in-house; outside audit next.</li>
         </ul>
-        <Todo>
-          Add real launch, wallet and volume numbers from the live ledger, with the date read. Do
-          not estimate.
-        </Todo>
       </Slide>
 
       <Slide
@@ -461,20 +471,9 @@ export default function DeckPage(): ReactNode {
         >
           Hold to the end.
         </h2>
-        <div className="deck-grid deck-grid-2">
-          <div className="deck-card">
-            <h3>Team</h3>
-            <Todo>Names, roles, photos and one line of track record each.</Todo>
-          </div>
-          <div className="deck-card">
-            <h3>Talk to us</h3>
-            <p className="deck-url">
-              <a href="https://meems.fun">meems.fun</a>
-            </p>
-            <Todo>X, Telegram, Discord and email links.</Todo>
-            <Todo>The ask: amount, use of funds, or partnership wanted.</Todo>
-          </div>
-        </div>
+        <p className="deck-url">
+          <a href="https://meems.fun">meems.fun</a>
+        </p>
         <p className="deck-source">
           MEEMS runs the clock, the graveyard and survival payouts. Trading meemcoins can lose all
           the money you put in.

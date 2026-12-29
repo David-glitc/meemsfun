@@ -116,8 +116,7 @@ export function Staking(): ReactNode {
     >
       <div className="staking-words">
         <span className="staking-soon">Coming soon</span>
-        <h1 id="staking-title">Stake $MEEMS.</h1>
-        <MeemCountdown />
+        <h2 id="staking-title">Stake $MEEMS.</h2>
         <div className="staking-do">
           <WhitelistButton />
           <InLine />

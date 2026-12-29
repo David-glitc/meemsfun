@@ -1,8 +1,8 @@
 # MEEMS: Timed Runs and Balance-Time Survival Pots for Meemcoins on Solana
 
-**Litepaper, draft of 2026-12-22.** Status: web app deployed against Solana mainnet, launches gated (`docs/10-launchpad.md` §10). V0 is `SERVER_MANAGED`. The Token-2022 expiry hook is built and proven on a local chain, but it is not audited and not deployed. $MEEMS is not launched. Legal review (D9) is open.
+**Litepaper, draft of 2026-12-22.** Status: web app deployed against Solana mainnet, launches open. V0 is `SERVER_MANAGED`. The Token-2022 expiry hook is built and proven on a local chain, but it is not audited and not deployed. $MEEMS is not launched. Legal review (D9) is open.
 
-Every number in this paper comes from the repository: the normative docs, `packages/protocol`, `apps/web/server` or `apps/web/src/lib/solana/curve.ts`. Nothing here is a forecast, a price claim or a promise of return.
+Every number in this paper comes from the project's own specification and code. Nothing here is a forecast, a price claim or a promise of return.
 
 ---
 
@@ -18,7 +18,7 @@ We describe the mechanism, give its integer fee and allocation maths, relate it 
 
 The average Solana memecoin was held for **58 seconds in 2026, down from 100 seconds in 2025** (Dune data, [reported by Cointelegraph](https://x.com/Cointelegraph/status/2039055293842104684)). That is an average, not a median, and we do not claim MEEMS has changed it.
 
-`docs/11-product.md` §3 lists four problems that follow, each with one answer:
+Four problems follow, each with one answer:
 
 | Problem | MEEMS answer |
 | --- | --- |
@@ -31,9 +31,9 @@ The design choice is to reward *time held*, and to make the end of a coin visibl
 
 ## 2. Related work
 
-All facts in this section are taken from `docs/10-launchpad.md` §5 and §7, with the dates given there.
+All facts in this section carry the date they were read.
 
-| Venue | What the docs record |
+| Venue | What is published |
 | --- | --- |
 | **pump.fun** | First by launchpad fees over 7 days, $7.5M (DefiLlama, 2026-12-16). Publishes a fixed schedule: 1.25% on its curve, of which the creator gets 0.30% ([pump.fun fees](https://pump.fun/docs/fees)) |
 | **Raydium LaunchLab** | Second by launchpad fees over 7 days, $0.3M (DefiLlama, 2026-12-16) |
@@ -41,13 +41,13 @@ All facts in this section are taken from `docs/10-launchpad.md` §5 and §7, wit
 
 MEEMS lists and trades coins from pump.fun and Raydium LaunchLab. A creator can also launch on pump.fun from MEEMS, under pump.fun's fees and rules, and MEEMS earns nothing from that launch. Coins from other venues have no MEEMS clock, pot or restream. MEEMS charges 1% on swaps of those coins made inside MEEMS.
 
-As far as these docs record, none of the venues above gives a coin a committed end time or a pot for the holders who reach it. That lifecycle is what MEEMS adds (`docs/00-product-thesis.md`).
+As far as we know, none of the venues above gives a coin a committed end time or a pot for the holders who reach it. That lifecycle is what MEEMS adds.
 
 ## 3. Mechanism design
 
 ### 3.1 Run clock
 
-Each meemcoin has one run at a time, chosen at launch from `RUN_SECONDS`:
+Each meemcoin has one run at a time, chosen at launch from this list:
 
 | Run | 15m | 1h | 4h | 12h | 1d | 3d | 7d | 30d | 90d | 1y |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -63,11 +63,11 @@ Each run has a pot, credited only from money that was actually collected:
 - the survival share of the MEEMS fee on buys made in MEEMS;
 - 50% of the restream price, for runs after the first.
 
-At zero the pot is split by balance-time (§4.3). It is paid in SOL, never in $MEEMS (AGENTS.md rule 4).
+At zero the pot is split by balance-time (§4.3). It is paid in SOL, never in $MEEMS.
 
 ### 3.3 Kings and Survivors
 
-These titles are status only. They come with no extra payment, because a winner-takes-all prize rewards one large wallet (`docs/02-reward-mechanism.md` §2).
+These titles are status only. They come with no extra payment, because a winner-takes-all prize rewards one large wallet.
 
 | Title | Rule |
 | --- | --- |
@@ -75,7 +75,7 @@ These titles are status only. They come with no extra payment, because a winner-
 | Survivor | Held a qualifying position without a break for at least half the run, up to zero |
 | Boards | Survivors (runs survived, then time held), longest hold, traders (realised SOL profit), creators (runs completed, then survivors) |
 
-A position qualifies when its cost basis is at least 0.05 SOL (`QUALIFYING_LAMPORTS`). The creator is excluded on their own coin. Many wallets can belong to one person, and the site does not claim otherwise.
+A position qualifies when its cost basis is at least 0.05 SOL. The creator is excluded on their own coin. Many wallets can belong to one person, and the site does not claim otherwise.
 
 ### 3.4 Restream
 
@@ -89,7 +89,7 @@ The payment is one transaction signed by the payer: a transfer to the creator, a
 
 ### 3.5 Graveyard
 
-A coin at zero moves to the graveyard. Its curve or pool is locked and still exists on Solana. We never say the token is destroyed (AGENTS.md rule 2), and locked liquidity is not a promise about price.
+A coin at zero moves to the graveyard. Its curve or pool is locked and still exists on Solana. We never say the token is destroyed, and locked liquidity is not a promise about price.
 
 ## 4. Formal model
 
@@ -97,7 +97,7 @@ All money is integer lamports ($1\ \text{SOL} = 10^9$). Below, $\lfloor\cdot\rfl
 
 ### 4.1 Bonding curve and graduation
 
-MEEMS does not implement a curve (AGENTS.md rule 3). Each launch uses a Meteora DBC config built by `curveParameters` in `curve.ts`, with the following terms:
+MEEMS does not implement a curve. Each launch uses a Meteora DBC config with the following terms:
 
 | Term | Value |
 | --- | --- |
@@ -108,7 +108,7 @@ MEEMS does not implement a curve (AGENTS.md rule 3). Each launch uses a Meteora 
 | Graduation threshold $T$ | QUICK 30 SOL, STANDARD 85 SOL, **HIGH 200 SOL (default for every new launch, D21/D23)** |
 | Migration | DAMM v2. LP is 20% creator permanently locked, 80% MEEMS permanently locked, 0% withdrawable |
 
-With one constant-product segment, the comment in `curve.ts` gives the market capitalisation at the start and at graduation:
+With one constant-product segment, the market capitalisation at the start and at graduation is:
 
 $$
 M_{\text{start}} = \frac{T\,p}{(1-p)^2}, \qquad M_{\text{grad}} = \frac{T}{p}, \qquad \frac{M_{\text{grad}}}{M_{\text{start}}} = \frac{(1-p)^2}{p^2} = \frac{0.6241}{0.0441} \approx 14.2 .
@@ -120,17 +120,17 @@ $$
 | STANDARD | 85 | ≈ 28.6 | ≈ 404.8 |
 | HIGH | 200 | ≈ 67.3 | ≈ 952.4 |
 
-`firstBuyTokens` computes the tokens the first buy receives. With $g$ lamports paid and $q = \min\!\left(g - \lfloor 25g/D \rfloor,\ T\right)$ reaching the curve after the exchange fee:
+The tokens the first buy receives follow from the curve. With $g$ lamports paid and $q = \min\!\left(g - \lfloor 25g/D \rfloor,\ T\right)$ reaching the curve after the exchange fee:
 
 $$
 \text{tokens}(q) = \left\lfloor \frac{S \cdot 0.79^2 \cdot q}{0.21\,T + 0.58\,q} \right\rfloor = \left\lfloor \frac{S \cdot 6241\, q}{2100\,T + 5800\,q} \right\rfloor .
 $$
 
-Graduation happens when the curve has raised $T$ of quote. Meteora's program checks this, not MEEMS. These formulas are our model of the config. Meteora's on-chain program is the authority, and `checkCurveConfig` compares every published term against the account on chain. The three mainnet configs passed all 48 checks on 2026-12-18.
+Graduation happens when the curve has raised $T$ of quote. Meteora's program checks this, not MEEMS. These formulas are our model of the config. Meteora's on-chain program is the authority, and every published term is compared against the account on chain. The three mainnet configs passed all 48 checks on 2026-12-18.
 
 ### 4.2 Fee identity
 
-**Exchange fee on one curve trade** of $x$ lamports (`splitCurveTrade`):
+**Exchange fee on one curve trade** of $x$ lamports:
 
 $$
 f_C = \lfloor 25x / D \rfloor,\quad \pi = \lfloor 2000 f_C / D \rfloor,\quad r = f_C - \pi
@@ -141,13 +141,13 @@ $$
 
 Here $\pi$ is Meteora's 20%. The rest is split 20% creator, 20% survival and 60% treasury, and the treasury bucket absorbs the rounding dust.
 
-**MEEMS fee on a buy made in MEEMS** of gross $g$ lamports (`splitBuyFee`), with the creator's share $k \in \{0, 200, \dots, 4000\}$ bps chosen once at launch:
+**MEEMS fee on a buy made in MEEMS** of gross $g$ lamports, with the creator's share $k \in \{0, 200, \dots, 4000\}$ bps chosen once at launch:
 
 $$
 f_M = \lfloor 275 g / D \rfloor,\quad c_M = \lfloor k f_M / D \rfloor,\quad s_M = \lfloor (4000-k) f_M / D \rfloor,\quad t_M = f_M - c_M - s_M .
 $$
 
-The curve then charges $f_C$ on $x = g - f_M$. For every trade `splitTrade` preserves:
+The curve then charges $f_C$ on $x = g - f_M$. For every trade this holds:
 
 $$
 \boxed{\ \text{creator} + \text{survival} + \text{treasury} + \text{community} + \text{protocol} = \text{fee}\ }
@@ -155,7 +155,7 @@ $$
 
 Dust always goes to treasury, and community is 0 today. Treasury's 60% of the MEEMS fee does not depend on $k$ except for rounding. Because $\lfloor a \rfloor + \lfloor b \rfloor \in \{\lfloor a+b \rfloor - 1, \lfloor a+b \rfloor\}$, $t_M$ can differ by at most one lamport between choices of $k$. The test checks every allowed $k$ at 1 SOL, where the difference is zero.
 
-**Worked example (from `launchpad.test.ts`, default $k = 2000$, the 50/50 setting):**
+**Worked example (default $k = 2000$, the 50/50 setting):**
 
 | 1 SOL trade | Total fee | Meteora | Creator | Survival | Treasury |
 | --- | --- | --- | --- | --- | --- |
@@ -164,7 +164,7 @@ Dust always goes to treasury, and community is 0 today. Treasury's 60% of the ME
 
 Amounts are lamports. A buy costs just under 3%, and a sale costs 0.25%.
 
-**Restream** of price $R$ (`splitRestream`): $s = \lfloor R/2 \rfloor$, $c = \lfloor R/4 \rfloor$, $t = R - s - c$, so $s + c + t = R$.
+**Restream** of price $R$: $s = \lfloor R/2 \rfloor$, $c = \lfloor R/4 \rfloor$, $t = R - s - c$, so $s + c + t = R$.
 
 ### 4.3 Survival pot shares
 
@@ -174,25 +174,25 @@ $$
 P_n = \sum_{\tau \in \text{trades}(n)} \text{survival}(\tau) \;+\; \mathbb{1}[n \ge 2]\cdot \lfloor R_n / 2 \rfloor .
 $$
 
-For the shares, the server replays each wallet's verified fills (`replayHold` in `apps/web/server/holds.ts`). Let the run be the window $[t_0, T_n)$, let $b_i(t)$ be wallet $i$'s tracked balance in base units, and let $Q_i(t)$ be true when the position qualifies (not the creator, balance above zero, cost basis at least 0.05 SOL). Exposure is
+For the shares, the server replays each wallet's verified fills. Let the run be the window $[t_0, T_n)$, let $b_i(t)$ be wallet $i$'s tracked balance in base units, and let $Q_i(t)$ be true when the position qualifies (not the creator, balance above zero, cost basis at least 0.05 SOL). Exposure is
 
 $$
 E_i = \sum_{k} b_i(t_k)\cdot \big|\,[t_k, t_{k+1}) \cap [t_0, T_n)\,\big| \quad \text{over intervals where } Q_i \text{ holds.}
 $$
 
-At settlement the server reads each holder's balance on Solana. If that balance is below the tracked balance, the wallet's exposure for the run is reset to 0, because when it sold is unknown. Shares are then (`allocatePot`):
+At settlement the server reads each holder's balance on Solana. If that balance is below the tracked balance, the wallet's exposure for the run is reset to 0, because when it sold is unknown. Shares are then:
 
 $$
 \text{payout}_i = \left\lfloor \frac{P_n \, E_i}{\sum_j E_j} \right\rfloor, \qquad \rho_n = P_n - \sum_i \text{payout}_i,
 $$
 
-so that $\sum_i \text{payout}_i + \rho_n = P_n$. The remainder $\rho_n$ is rounding dust, or the whole pot when nobody qualified. The King is $\arg\max_i E_i$, with ties going to the longer hold and then the address. A wallet with an unbroken hold from $a$ through zero is a Survivor iff $T_n - \max(a, t_0) \ge (T_n - t_0)/2$ (`survivedRun`).
+so that $\sum_i \text{payout}_i + \rho_n = P_n$. The remainder $\rho_n$ is rounding dust, or the whole pot when nobody qualified. The King is $\arg\max_i E_i$, with ties going to the longer hold and then the address. A wallet with an unbroken hold from $a$ through zero is a Survivor iff $T_n - \max(a, t_0) \ge (T_n - t_0)/2$.
 
 As implemented, balance-time accrued while qualifying counts toward $E_i$ even if the wallet sold before zero. "Hold to zero" is the Survivor rule, not a condition of the payout. See §10.
 
 ### 4.4 Expiry hook predicate
 
-Optional and not deployed. A hooked coin is a Token-2022 mint whose DBC config names `programs/expiry-hook`. `SetExpiry` writes the stop time $\tau$ once, in the launch transaction. On every transfer, `Execute` enforces
+Optional and not deployed. A hooked coin is a Token-2022 mint whose DBC config names the expiry hook program. `SetExpiry` writes the stop time $\tau$ once, in the launch transaction. On every transfer, `Execute` enforces
 
 $$
 \text{allow}(\text{transfer}) \iff \text{record} = \text{PDA}(\texttt{"expiry"}, \text{mint}) \;\wedge\; \text{now} < \tau ,
@@ -208,7 +208,7 @@ The server lists a hooked coin only if $|\tau - (t_{\text{launch}} + \text{run l
 
 ## 5. State machine
 
-`docs/formal/MEEMS.tla` models one market. The diagram shows its states and transitions under `Enforcement = "SERVER"` (V0).
+A TLA+ specification models one market. The diagram shows its states and transitions under `Enforcement = "SERVER"` (V0).
 
 ```mermaid
 stateDiagram-v2
@@ -243,21 +243,21 @@ The temporal properties are `ExpiryProgress` and `TimeProgress`, plus `HookPrinc
 
 **Last TLC run** (2026-12-16, tla2tools v1.8.0):
 
-| Config | Distinct states | Result |
+| Model | Distinct states | Result |
 | --- | --- | --- |
-| `MEEMS.cfg` | 30,328 | no error |
-| `MEEMS-live.cfg` | 30,328 | no error, two temporal properties |
-| `MEEMS-hook.cfg` | 555,851 | no error |
-| `MEEMS-hook-live.cfg` | 555,851 | no error, two temporal properties |
+| Server model | 30,328 | no error |
+| Server model, liveness | 30,328 | no error, two temporal properties |
+| Hook model | 555,851 | no error |
+| Hook model, liveness | 555,851 | no error, two temporal properties |
 
-These are bounded models. TLA+ does not prove that the TypeScript or Rust implements them. `CollectFees` in the model uses the same floor-and-dust-to-treasury split as `splitCollectedFee`, and `checkMarketInvariants` mirrors the invariants in code. The gaps are listed in §10.
+These are bounded models. TLA+ does not prove that the TypeScript or Rust implements them. Fee collection in the model uses the same floor-and-dust-to-treasury split as the code, and the code checks the same invariants. The gaps are listed in §10.
 
 ## 6. System architecture
 
 ```mermaid
 flowchart LR
     U["Wallet user"] -->|"sign in"| PV["Privy"]
-    U -->|"HTTPS"| W["Cloudflare Worker (worker.ts)"]
+    U -->|"HTTPS"| W["Cloudflare Worker"]
     W --> S["Next.js static export"]
     W --> DO["Durable Object + SQLite: coins, trades, runs, payouts"]
     W -->|"RPC proxy"| RPC["Solana RPC"]
@@ -266,7 +266,7 @@ flowchart LR
     SOL --- DBC["Meteora DBC curve"]
     DBC -->|"graduation"| DAMM["DAMM v2 pool, LP locked"]
     SOL --- HOOK["Expiry hook (optional, not deployed)"]
-    OP["Operator machine: treasury key, go-live.ts"] -->|"collect fees, pay survivors"| SOL
+    OP["Operator machine with the treasury key"] -->|"collect fees, pay survivors"| SOL
     DO -->|"reads confirmed txs and balances"| RPC
 ```
 
@@ -306,17 +306,17 @@ sequenceDiagram
     participant O as Operator (treasury key)
     participant H as Holders
     Note over W: now >= endsAt, trading closed in MEEMS (410)
-    W->>W: planSettlement: expected balances from replayed fills
+    W->>W: Expected balances from replayed fills
     W->>R: Read holder token balances
     R-->>W: Balances
     alt New trades arrived during the read
         W->>W: Abort, retry in 5 s
     else Consistent
-        W->>W: Zero exposure on shortfalls, allocatePot, record King and Survivors
+        W->>W: Zero exposure on shortfalls, share the pot, record King and Survivors
     end
-    O->>W: go-live.ts report (what is owed)
-    O->>R: go-live.ts collect (curve fees to treasury)
-    O->>H: go-live.ts payout (SOL, from collected fees)
+    O->>W: Report what is owed
+    O->>R: Collect curve fees to treasury
+    O->>H: Pay out in SOL from collected fees
 ```
 
 **Restream:**
@@ -354,7 +354,7 @@ Nothing on Solana forces the MEEMS fee on buys made elsewhere. The launch form s
 
 ### 7.2 Worked example: $5M of volume
 
-This is **arithmetic, not a forecast** (`docs/10-launchpad.md` §5, `launchpad.test.ts`). It assumes half the volume is buys made in MEEMS, half is sales, and the 50/50 setting, with the dollar figures run through the same integer split.
+This is **arithmetic, not a forecast**. It assumes half the volume is buys made in MEEMS, half is sales, and the 50/50 setting, with the dollar figures run through the same integer split.
 
 | Recipient | Amount |
 | --- | --- |
@@ -379,7 +379,7 @@ These loops only matter if people use the product. Nothing here states or implie
 
 ## 8. Simulation results
 
-`docs/13-thesis-test.md` (2026-12-17, `bun scripts/thesis.ts 5000`) tests this thesis: a coin that ends and pays whoever stayed makes people stay, and leaves them better off than an endless coin. The test simulates 5,000 coins per row (over 100,000 in all) using the fee and payout code from `packages/protocol`. Nobody is assumed loyal: in the last quarter of a run, every holder who is watching compares what selling pays now with what staying should pay.
+A simulation (2026-12-17) tests this thesis: a coin that ends and pays whoever stayed makes people stay, and leaves them better off than an endless coin. The test simulates 5,000 coins per row (over 100,000 in all) using the same fee and payout code as the product. Nobody is assumed loyal: in the last quarter of a run, every holder who is watching compares what selling pays now with what staying should pay.
 
 **What held up**
 
@@ -419,24 +419,24 @@ These loops only matter if people use the product. Nothing here states or implie
 | Survival payouts, fee collection | **Operator**, signing with the treasury key |
 | Stop on every venue (hooked coins, before graduation) | Expiry hook, if deployed |
 
-**Treasury key (D22).** The DBC `feeClaimer` and `leftoverReceiver` are one plain Solana wallet, `BqyJoyWPe7vCuEhWUDkVWhZbvsxXCUjt29iXYkBdQvXN`. Its key is stored at `~/.config/meems/treasury/treasury.json` on the operator's machine and backed up offline. It is never committed and never stored as a Worker secret. Whoever holds that file controls every collected fee and every unpaid pot. This is an accepted departure from AGENTS.md rule 8, disclosed on `/trust`, and mitigated by keeping the balance low through prompt payouts. Moving to a multisig means creating new curve configs.
+**Treasury key (D22).** The DBC `feeClaimer` and `leftoverReceiver` are one plain Solana wallet, `BqyJoyWPe7vCuEhWUDkVWhZbvsxXCUjt29iXYkBdQvXN`. Its key is kept on the operator's machine and backed up offline. It is never committed and never stored as a Worker secret. Whoever holds that file controls every collected fee and every unpaid pot. This is an accepted departure from hardware-backed custody, disclosed on the trust page, and mitigated by keeping the balance low through prompt payouts. Moving to a multisig means creating new curve configs.
 
 **Mainnet configs** (all 48 checks passed, 2026-12-18): QUICK `GTynauVgQ2G1J5UZ64PAqa8UkBtu4soZpubZgdxDoFuc`, STANDARD `3Z7PAbEpse56mdmgk9Cr4rvVJMPcMKTZARgURhue3sGt`, HIGH `2QA2xpQXQn9NMh97UKEL2qC1Lh1TWtjk4MFFYpyw4PS3`.
 
 **Ledger integrity.** A trade is recorded once per signature and must touch exactly one MEEMS coin. Settlement aborts if trades arrive while balances are being read. A wallet whose on-chain balance is short of its tracked position loses that run's exposure.
 
-**Expiry hook audit** (`docs/audit/expiry-hook.md`, internal review 2026-12-22; an outside audit is still required):
+**Expiry hook audit** (internal review 2026-12-22; an outside audit is still required):
 
 | # | Severity | Finding | Status |
 | --- | --- | --- | --- |
 | 1 | Medium | Launch griefing: pre-funding the hook's PDAs made `SetExpiry` fail | Fixed: "already set" now means owned by the program |
 | 2 | Medium | The browser clock set the stop time; skew over 5 minutes orphaned coins | Fixed: stop time follows Solana's clock |
-| 3 | Low | System program account not checked in `create_pda` | Fixed |
+| 3 | Low | System program account not checked when creating accounts | Fixed |
 | 4–6 | Info | Looping panic handler; unchecked accounts 0, 2, 3 by design; hand-written 51-byte extra-account list | Noted / for the auditor |
 | 7 | Design | SOL in the curve stays there after zero, with no refund path | Disclosed on launch screen |
-| 8 | Design | Treasury holds the upgrade key for at most 30 days, then `--final` | Decided; `go-live.ts hook` enforces it |
+| 8 | Design | Treasury holds the upgrade key for at most 30 days, then `--final` | Decided; the deploy step enforces it |
 
-The program is 13,264 bytes. Rent is about 0.035 SOL, or about 0.069 SOL with room to upgrade. `hook-proof.ts` runs Meteora's mainnet programs in LiteSVM, and every line passed against this build. While the upgrade window is open, `/trust` must say that MEEMS can still change the hook, and give the date it locks.
+The program is 13,264 bytes. Rent is about 0.035 SOL, or about 0.069 SOL with room to upgrade. A proof run executes Meteora's mainnet programs on a local chain, and every line passed against this build. While the upgrade window is open, the trust page must say that MEEMS can still change the hook, and give the date it locks.
 
 ## 10. Limitations and open questions
 
@@ -444,17 +444,17 @@ The program is 13,264 bytes. Rent is about 0.035 SOL, or about 0.069 SOL with ro
 2. **The clock is policy.** Without the hook, a coin trades elsewhere after zero. With the hook, graduated coins still trade, because DBC revokes the hook and a Meteora token badge does not help (D21). The 200 SOL default bar is there so that most runs end on the curve.
 3. **Hooked coins trap SOL.** After zero nobody can sell, and the SOL stays in the curve for good.
 4. **The MEEMS fee is avoidable** on buys made outside MEEMS. Exchange-fee pot shares still accrue from pool swaps (D24), but swaps after graduation in DAMM v2 are not yet indexed.
-5. **Formal gaps.** `MEEMS.tla` has no transition for run end, trading closed and restream (D17), and none for the on-chain stop. Its `SERVER` model withdraws LP at settlement, which matches the original DAMM design, not curve launches where liquidity stays locked. The hook model is the EVM v4 design, not the Solana Token-2022 hook. TLC was not re-run after D24.
-6. **Payout rule versus copy.** `allocatePot` pays every wallet with qualifying balance-time in the run, including wallets that sold before zero. The README and `docs/11-product.md` §3 ("wallets that hold to zero" / "hold to the end") and the simulation's stayers-only payout describe a stricter rule. Which rule is intended should be decided and written down.
+5. **Formal gaps.** The TLA+ model has no transition for run end, trading closed and restream (D17), and none for the on-chain stop. Its `SERVER` model withdraws LP at settlement, which matches the original DAMM design, not curve launches where liquidity stays locked. The hook model is the EVM v4 design, not the Solana Token-2022 hook. TLC was not re-run after D24.
+6. **Payout rule versus copy.** The payout pays every wallet with qualifying balance-time in the run, including wallets that sold before zero. Product copy ("wallets that hold to zero" / "hold to the end") and the simulation's stayers-only payout describe a stricter rule. Which rule is intended should be decided and written down.
 7. **Sybil wallets.** One person can hold many wallets. The 0.05 SOL qualifying floor stops dust farming, not splitting.
-8. **Custody.** One treasury key holds fees and unpaid pots (D22). Payouts are manual (`go-live.ts payout`).
+8. **Custody.** One treasury key holds fees and unpaid pots (D22). Payouts are manual by the operator.
 9. **Open decisions.** Legal classification of payouts and $MEEMS (D9); non-SOL pairs (D18); live-holder payouts, in the quote asset only (D20); burn rewards beyond badges (D23).
 
 ## 11. Roadmap
 
 | Step | Gate or decision |
 | --- | --- |
-| First mainnet launches, without the hook | `LAUNCHES_OPEN="true"` on next deploy; legal review D9 still open |
+| First mainnet launches, without the hook | Open now; legal review D9 still open |
 | Measure the first ten runs: stay-to-zero share, pot vs last exit, return rate | Then decide D19 |
 | Outside audit of the expiry hook, deploy, lock upgrade key within 30 days | D21 |
 | SOL and USDC pairs | D18 option A, after the first real SOL launch |
@@ -463,30 +463,13 @@ The program is 13,264 bytes. Rent is about 0.035 SOL, or about 0.069 SOL with ro
 | Index DAMM v2 swaps for pots and hold-time | D24 follow-up |
 | Treasury to multisig or KMS once balances are material | D22 |
 | Perps and options on live runs, permanent media storage | Coming soon; D8 |
-| EVM on-chain kill (`contracts/`) | Paused behind the Solana launch (D15) |
+| EVM on-chain kill | Paused behind the Solana launch (D15) |
 
 ## References
-
-Repository:
-
-- [`README.md`](../README.md), status and honest-claims list
-- [`docs/10-launchpad.md`](10-launchpad.md), curve, clock, restream, fees, treasury, $MEEMS, gates
-- [`docs/11-product.md`](11-product.md), product loops and copy rules
-- [`docs/08-open-decisions.md`](08-open-decisions.md), D16 to D24
-- [`docs/13-thesis-test.md`](13-thesis-test.md), simulation and its limits
-- [`docs/02-reward-mechanism.md`](02-reward-mechanism.md), balance-time reward derivation
-- [`docs/12-onchain-expiry-kill.md`](12-onchain-expiry-kill.md), on-chain stop options
-- [`docs/audit/expiry-hook.md`](audit/expiry-hook.md), hook audit pack
-- [`docs/formal/README.md`](formal/README.md) and [`MEEMS.tla`](formal/MEEMS.tla), the TLA+ model and TLC results
-- [`packages/protocol/src/launchpad.ts`](../packages/protocol/src/launchpad.ts), [`reward-math.ts`](../packages/protocol/src/reward-math.ts), [`launchpad.test.ts`](../packages/protocol/src/launchpad.test.ts)
-- [`apps/web/server/holds.ts`](../apps/web/server/holds.ts), balance-time and pot allocation
-- [`apps/web/src/lib/solana/curve.ts`](../apps/web/src/lib/solana/curve.ts), curve terms and config verification
-
-External:
 
 - Meteora documentation: <https://docs.meteora.ag>
 - Meteora Dynamic Bonding Curve program `dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN`, source: <https://github.com/MeteoraAg/dynamic-bonding-curve>
 - Meteora DAMM v2 source: <https://github.com/MeteoraAg/damm-v2>
 - Cointelegraph on Dune hold-time data: <https://x.com/Cointelegraph/status/2039055293842104684>
-- pump.fun fees: <https://pump.fun/docs/fees>
-- Bags fee customisation: <https://docs.bags.fm/how-to-guides/customize-token-fees.md>
+- [pump.fun fees](https://pump.fun/docs/fees)
+- [Bags fee customisation](https://docs.bags.fm/how-to-guides/customize-token-fees.md)

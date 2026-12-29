@@ -15,9 +15,9 @@ export const SOCIALS: readonly { readonly label: string; readonly href: string |
 export const RESOURCE_LINKS = [
   { href: "/deck", label: "Pitch deck" },
   { href: "/#story-title", label: "Demo film" },
-  { href: `${REPO_URL}/blob/main/docs/litepaper.md`, label: "Litepaper" },
+  { href: "/litepaper.pdf", label: "Litepaper" },
   { href: REPO_URL, label: "GitHub" },
-  { href: "/stake", label: "Stake $MEEMS" },
+  { href: "/earn#stake", label: "Stake $MEEMS" },
   { href: "/ambassadors", label: "Ambassadors" },
 ] as const;
 

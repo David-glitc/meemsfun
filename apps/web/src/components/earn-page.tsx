@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Toy } from "@/components/landing/toy";
 import { Money } from "@/components/money";
-import { Staking } from "@/components/staking";
+import { StakeSection } from "@/components/stake-section";
 import { Loading, Trouble } from "@/components/states";
 import { coinQuery, earningsQuery, feedQuery } from "@/lib/api";
 import { useNowSeconds } from "@/lib/clock";
@@ -221,55 +221,71 @@ export function EarnPage(): ReactNode {
   const earnings = useQuery(earningsQuery(session?.address ?? ""));
   return (
     <div className="earn">
-      <Staking />
-
-      {session && earnings.isPending && <Loading label="Counting it up" />}
-      {session && earnings.isError && (
-        <Trouble
-          error={earnings.error}
-          onRetry={() => void earnings.refetch()}
-        />
-      )}
-      {session && earnings.data && (
-        <Mine
-          earnings={earnings.data}
-          wallet={session}
-        />
-      )}
-
-      <h2 className="earn-now">Earn right now</h2>
-      <div className="earn-ways">
-        <Link
-          href="/markets"
-          className="earn-way"
+      <header className="earn-head">
+        <h1>Earn</h1>
+        <nav
+          className="section-tabs"
+          aria-label="Sections"
         >
-          <h3>Hold to zero</h3>
-          <p>
-            Every buy here feeds the coin&apos;s pot. Be in by halfway, don&apos;t sell, and you
-            split it at zero. The more you hold and the longer you hold it, the bigger your cut.
-          </p>
-          <span className="fact-go">Find a coin</span>
-          <Toy name="crown" />
-        </Link>
-        <Link
-          href="/launch"
-          className="earn-way"
-        >
-          <h3>Launch one</h3>
-          <p>
-            You get a cut of every buy made here. It goes straight to your wallet, with nothing to
-            claim. You choose how much to share with your holders.
-          </p>
-          <span className="fact-go">Launch</span>
-          <Toy name="cat" />
-        </Link>
+          <a href="#pots">Pots and fees</a>
+          <a href="#stake">Stake $MEEMS</a>
+        </nav>
+      </header>
+
+      <div
+        id="pots"
+        className="earn-section"
+      >
+        {session && earnings.isPending && <Loading label="Counting it up" />}
+        {session && earnings.isError && (
+          <Trouble
+            error={earnings.error}
+            onRetry={() => void earnings.refetch()}
+          />
+        )}
+        {session && earnings.data && (
+          <Mine
+            earnings={earnings.data}
+            wallet={session}
+          />
+        )}
+
+        <h2 className="earn-now">Earn right now</h2>
+        <div className="earn-ways">
+          <Link
+            href="/markets"
+            className="earn-way"
+          >
+            <h3>Hold to zero</h3>
+            <p>
+              Every buy here feeds the coin&apos;s pot. Be in by halfway, don&apos;t sell, and you
+              split it at zero. The more you hold and the longer you hold it, the bigger your cut.
+            </p>
+            <span className="fact-go">Find a coin</span>
+            <Toy name="crown" />
+          </Link>
+          <Link
+            href="/launch"
+            className="earn-way"
+          >
+            <h3>Launch one</h3>
+            <p>
+              You get a cut of every buy made here. It goes straight to your wallet, with nothing to
+              claim. You choose how much to share with your holders.
+            </p>
+            <span className="fact-go">Launch</span>
+            <Toy name="cat" />
+          </Link>
+        </div>
+
+        <OpenPots />
+        <p className="quiet earn-fine">
+          MEEMS signs the pot payouts, so they can take a little while. A pot can be tiny, and the
+          coin itself can be worth nothing at zero.
+        </p>
       </div>
 
-      <OpenPots />
-      <p className="quiet earn-fine">
-        MEEMS signs the pot payouts, so they can take a little while. A pot can be tiny, and the
-        coin itself can be worth nothing at zero.
-      </p>
+      <StakeSection />
     </div>
   );
 }

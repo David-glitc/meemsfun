@@ -4,8 +4,7 @@ import { EarnPage } from "@/components/earn-page";
 
 export const metadata: Metadata = {
   title: "Earn",
-  description:
-    "$MEEMS staking is coming. Get on the whitelist, or earn now by holding a meemcoin to zero.",
+  description: "Earn from pots and creator fees now. $MEEMS staking is coming: join the whitelist.",
 };
 
 export default function Page(): ReactNode {
