@@ -8,7 +8,7 @@ A **meemcoin** is a coin made from a meem: an X post, a ratio, a GIF, an image. 
 
 The average Solana memecoin was held for **58 seconds in 2026, down from 100 seconds in 2025** (Dune data, [reported by Cointelegraph](https://x.com/Cointelegraph/status/2039055293842104684)). Cite the source wherever the number appears. Do not mix it with the median figures other reports use, and do not claim MEEMS has changed it until our own data shows that.
 
-Our answer is to reward time. A run has a visible end, the survival pot is split by balance-time, and the people who stay are named.
+Our answer is to reward time. A run has a visible end, the survival pot is split among the people who stay until it, and they are named.
 
 ## 1. Curve and graduation
 
@@ -38,7 +38,7 @@ This does not promise a price. A locked pool can still trade to almost nothing.
 Each meemcoin has one run at a time, chosen at launch: 15 minutes, 1 hour, 4 hours, 12 hours, 1 day, 3 days, 7 days, 30 days, 90 days or a year (`RUN_SECONDS`).
 
 - **Alive:** listed, ranked, shareable, earning survival exposure.
-- **At zero:** the run ends. The survival pot for that run is allocated by balance-time and the coin moves to the graveyard. Its curve or pool still trades on-chain.
+- **At zero:** the run ends. The survival pot for that run is shared among the wallets that held to zero, by the balance-time of what they still hold (D25), and the coin moves to the graveyard. Its curve or pool still trades on-chain.
 - The clock is MEEMS policy (`SERVER_MANAGED`). No program enforces it and the site must say so.
 
 ## 4. Restream
@@ -124,6 +124,6 @@ A qualifying position cost at least 0.05 SOL, so dust spread over many coins doe
 
 1. Treasury key exists, is backed up offline, and `go-live.ts rehearse` passes (done 2026-12-18).
 2. Launch, buy, sell, graduate, claim and restream each done on devnet with a real wallet.
-3. The mainnet DBC config is created and read back, and shows 0% unlocked liquidity. Done 2026-12-18: QUICK `GTynauVgQ2G1J5UZ64PAqa8UkBtu4soZpubZgdxDoFuc`, STANDARD `3Z7PAbEpse56mdmgk9Cr4rvVJMPcMKTZARgURhue3sGt`, HIGH `2QA2xpQXQn9NMh97UKEL2qC1Lh1TWtjk4MFFYpyw4PS3`, treasury `BqyJoyWPe7vCuEhWUDkVWhZbvsxXCUjt29iXYkBdQvXN`; all 48 checks passed.
+3. The mainnet DBC config is created and read back, and shows 0% unlocked liquidity. Done 2026-12-29: QUICK `6Yb7Weo6rrc4mQTSWZrp9Mwju38ERYWodu5k4A2q62jd`, STANDARD `4KNKdYTGrLzBiifuptNjBQ6BGvZox78edEEhB5yp8txc`, HIGH `6ZyUDbhSZZ52UwW8w6jSdsaARi4kwLd3kkEYwRMLQEbT`, treasury `CcsEbxE577WQjvNvqmKtsjf5Sfkco64gR6apcL499Yhe`; every settings check passed.
 4. Legal review of survival payouts and $MEEMS (D9).
 5. A dedicated RPC endpoint and a Jupiter key are set as Worker secrets.

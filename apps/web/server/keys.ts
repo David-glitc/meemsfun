@@ -156,9 +156,14 @@ export async function programAddress(
 const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 const ASSOCIATED_TOKEN_PROGRAM = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
 
-export function associatedTokenAddress(owner: string, mint: string): Promise<string> {
+/** `tokenProgram` is the program that owns the mint: Token-2022 for a coin with the expiry hook. */
+export function associatedTokenAddress(
+  owner: string,
+  mint: string,
+  tokenProgram: string = TOKEN_PROGRAM,
+): Promise<string> {
   return programAddress(
-    [keyBytes(owner), keyBytes(TOKEN_PROGRAM), keyBytes(mint)],
+    [keyBytes(owner), keyBytes(tokenProgram), keyBytes(mint)],
     ASSOCIATED_TOKEN_PROGRAM,
   );
 }

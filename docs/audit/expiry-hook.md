@@ -1,6 +1,6 @@
 # Audit pack: MEEMS expiry hook
 
-For an outside security firm. Everything they need to scope and run the review, plus what our own review already found. Status: **not audited, not deployed.** Decision record: [D21](../08-open-decisions.md).
+For an outside security firm. Everything they need to scope and run the review, plus what our own review already found. Status: **not audited. Deployed 2026-12-29** as `CSC2daNvYHbLNRw1oH3HuRyWq8rZU7MzKHiNPXSBRb41`; upgrade key open until 2027-01-28. Decision record: [D21](../08-open-decisions.md).
 
 ## 1. What it is
 
@@ -12,7 +12,7 @@ When the coin graduates (its curve fills), DBC removes the hook in the swap that
 
 | In scope | Path | Size |
 | --- | --- | --- |
-| The hook program (Rust, Pinocchio 0.8, `no_std`, no allocator) | `programs/expiry-hook/src/lib.rs` | about 300 lines, 13,264-byte `.so` |
+| The hook program (Rust, Pinocchio 0.8, `no_std`, no allocator) | `programs/expiry-hook/src/lib.rs` | about 300 lines, 13,280-byte `.so` |
 | The instructions our app builds for it | `apps/web/src/lib/solana/launch.ts` (`hookAccounts`, `setExpiryInstruction`, `hookTransferAccounts`, `hookedLaunch`, `launchMeemsCoin`) | about 150 lines |
 | The server's check before it lists a hooked coin | `apps/web/server/chain.ts` (`readLaunch`, `readExpiry`), `apps/web/server/api.ts` (`registerCoin`, `recordRestream`) | about 80 lines |
 | Our curve config check | `apps/web/src/lib/solana/curve.ts` (`checkCurveConfig`, `verifyCurveConfig`) | about 40 lines changed |
@@ -26,9 +26,9 @@ Commit to review: the head of `design/ui-overhaul` when the engagement starts. B
 | Instruction | Data | Accounts | Effect |
 | --- | --- | --- | --- |
 | `Execute` (SPL transfer-hook interface) | 8-byte interface discriminator, then amount | source, mint, destination, owner, extra-account list, expiry record | Refuses with `0x4D450001` if `now >= stop time`. Refuses if the record is not this program's PDA for the mint. |
-| `SetExpiry` (ours) | `0xEE`, then stop time as little-endian `i64` | payer (signer, writable), mint, extra-account list PDA, expiry record PDA, system program | Creates both PDAs once. Writes the 51-byte extra-account list (one entry: the expiry record, seeds `"expiry"` and the mint) and the 9-byte record (stop time, bump). |
+| `SetExpiry` (ours) | `0xEE`, then stop time as little-endian `i64` | payer (signer, writable), mint (signer), extra-account list PDA, expiry record PDA, system program | Creates both PDAs once. Writes the 51-byte extra-account list (one entry: the expiry record, seeds `"expiry"` and the mint) and the 9-byte record (stop time, bump). |
 
-Anyone may call `SetExpiry` for any mint, once. There is no MEEMS signing key.
+Only whoever holds the mint's key may call `SetExpiry`, once. The mint key is made in the browser for one launch and dropped. There is no MEEMS signing key.
 
 ## 4. Properties we claim, for the auditor to break
 
@@ -57,17 +57,19 @@ Anyone may call `SetExpiry` for any mint, once. There is no MEEMS signing key.
 | 4 | Info | The panic handler loops until the compute budget runs out. No code path can panic (every index is bounds-checked first). Pinocchio's own handler macro does not build with this setup. | Noted. |
 | 5 | Info | `Execute` reads the record at account index 5 and the mint at index 1, as Token-2022 passes them. It does not check accounts 0, 2 and 3; it has no need to, because it only refuses. | By design. |
 | 6 | Info | The 51-byte extra-account list is a hand-written constant, not built by `spl-tlv-account-resolution`. Proof sections 1 to 4 show Token-2022 and Meteora resolve it correctly. An independent byte-level check is still wanted. | For the auditor. |
+| 9 | Medium | **Front-running the stop time (2026-12-29).** `SetExpiry` needed only a payer's signature, so anyone who saw a launch in flight could set the coin's stop time first and make the launch fail. | Fixed: the mint must sign. Proof section 5. |
 | 7 | Design | The SOL in the curve stays there after zero (section 5). | Disclosed on the launch screen. |
 | 8 | Design | Upgrade key held by the treasury during a window of at most 30 days (section 5). | Decided; `go-live.ts hook` enforces it and prints the lock command. |
 
 ## 7. Evidence
 
-`bun apps/web/demo/hook-proof.ts`, run 2026-12-22 against the 13,264-byte build, every line `ok`:
+`bun apps/web/demo/hook-proof.ts`, run 2026-12-29 against the 13,280-byte build (sha256 `cc62cf888984f1ce…`), every line `ok`:
 
 1. On the curve: buy, wallet send and sell before zero go through. Sell, buy and wallet send after zero are refused with `0x4D450001`.
 2. Graduation: the hook goes in the completing swap, and the coin moves after zero.
 3. Our own launch code: the hooked 200 SOL config passes our settings check. Launch, stop time and a 1 SOL first buy go through in one transaction. Trading after zero is refused.
 4. Pre-funding: a stranger funds both PDAs, the launch still goes through, a second `SetExpiry` is refused with `0x4D450004`, and the coin still stops at zero.
+5. Front-running: `SetExpiry` without the mint's signature is refused with `0x4D450002`.
 
 App tests: 125 pass, including hooked launch registration (right stop time accepted; missing, foreign-hook and off-by-an-hour stop times refused).
 

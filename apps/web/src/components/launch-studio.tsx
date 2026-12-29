@@ -2,6 +2,7 @@
 
 import {
   type CurveTier,
+  creatorPercent,
   firstBuyTokens,
   LAUNCH_TIER,
   RUN_SECONDS,
@@ -16,7 +17,6 @@ import { AgentBadge, AgentDoor } from "@/components/launch/agent";
 import { CardStyler } from "@/components/launch/card-style";
 import { ClockDial } from "@/components/launch/clock-dial";
 import { LaunchConfetti } from "@/components/launch/confetti";
-import { Doors } from "@/components/launch/doors";
 import { ExtrasPanel } from "@/components/launch/extras";
 import { MeemOrigin, OriginGlyph, StartupOrigin } from "@/components/launch/origin";
 import { PairPicker } from "@/components/launch/pair";
@@ -324,7 +324,6 @@ function Finish({ draft: given, onBack }: { readonly draft: Draft; readonly onBa
       : amountFor(worth, { price: solPrice, decimals: 9 });
   const firstBag = firstBuySol ? firstBuyTokens(firstBuySol, tier) : null;
   const unconfirmed = run.error ? signatureOf(run.error) : null;
-  const extraCount = Object.values(extras).filter((value) => value.trim() !== "").length;
 
   if (practice !== null) {
     return (
@@ -458,16 +457,23 @@ function Finish({ draft: given, onBack }: { readonly draft: Draft; readonly onBa
         <div className="finish-form">
           <h1 className="sr-only">Finish your launch</h1>
           {given.card && (
-            <CardStyler
-              card={given.card}
-              disabled={run.isPending}
-              onDrawn={(file) =>
-                setDrawn({
-                  file,
-                  meem: { ...draft.meem, kind: "IMAGE", mediaUrl: URL.createObjectURL(file) },
-                })
-              }
-            />
+            // Kept mounted while shut, so a picked style is not lost.
+            <details className="card-more">
+              <summary className="extras-row">
+                <span>Card style</span>
+                <span className="quiet">Optional</span>
+              </summary>
+              <CardStyler
+                card={given.card}
+                disabled={run.isPending}
+                onDrawn={(file) =>
+                  setDrawn({
+                    file,
+                    meem: { ...draft.meem, kind: "IMAGE", mediaUrl: URL.createObjectURL(file) },
+                  })
+                }
+              />
+            </details>
           )}
           <div className="naming">
             <input
@@ -507,12 +513,6 @@ function Finish({ draft: given, onBack }: { readonly draft: Draft; readonly onBa
             onChange={setRunTier}
             disabled={run.isPending}
           />
-          <FeeSplitter
-            value={creatorShareBps}
-            onChange={setCreatorShareBps}
-            disabled={run.isPending}
-          />
-          <PairPicker symbol={symbol} />
           <SpendField
             spend={spend}
             label="Your first buy"
@@ -536,16 +536,24 @@ function Finish({ draft: given, onBack }: { readonly draft: Draft; readonly onBa
             disabled={run.isPending}
             onClick={() => setShowExtras(!showExtras)}
           >
-            <span>Links</span>
+            <span>Fees and links</span>
             <span className="quiet">
-              {extraCount === 0 ? "Optional" : `${extraCount} set`} {showExtras ? "−" : "+"}
+              You keep {creatorPercent(creatorShareBps)}% of fees {showExtras ? "−" : "+"}
             </span>
           </button>
           {showExtras && (
-            <ExtrasPanel
-              extras={extras}
-              onExtras={setExtras}
-            />
+            <>
+              <FeeSplitter
+                value={creatorShareBps}
+                onChange={setCreatorShareBps}
+                disabled={run.isPending}
+              />
+              <PairPicker symbol={symbol} />
+              <ExtrasPanel
+                extras={extras}
+                onExtras={setExtras}
+              />
+            </>
           )}
 
           <div className="launch-bar">
@@ -618,9 +626,9 @@ function Finish({ draft: given, onBack }: { readonly draft: Draft; readonly onBa
   );
 }
 
-/** One question, then one form, then one screen. Dropping a file anywhere answers the first two. */
+/** Paste it, then set the clock and buy. Dropping a file anywhere does the pasting. */
 export function LaunchStudio(): ReactNode {
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [mode, setMode] = useState<Mode>("MEEM");
   const [draft, setDraft] = useState<Draft | null>(null);
   const draftId = useSearchParams().get("draft") ?? "";
   const prepared = useQuery(draftQuery(draftId));
@@ -726,12 +734,6 @@ export function LaunchStudio(): ReactNode {
           {prepared.error.message}
         </p>
       )}
-      {mode === null && (
-        <>
-          <Doors onPick={setMode} />
-          <AgentDoor />
-        </>
-      )}
       {mode === "MEEM" && (
         <MeemOrigin
           from={draft}
@@ -753,19 +755,18 @@ export function LaunchStudio(): ReactNode {
           {problem}
         </p>
       )}
-      {mode !== null && (
-        <button
-          type="button"
-          className="text-link launch-back"
-          onClick={() => {
-            setMode(null);
-            setDraft(null);
-            setProblem(null);
-          }}
-        >
-          Back
-        </button>
-      )}
+      <button
+        type="button"
+        className="text-link launch-back"
+        onClick={() => {
+          setMode(mode === "MEEM" ? "STARTUP" : "MEEM");
+          setDraft(null);
+          setProblem(null);
+        }}
+      >
+        {mode === "MEEM" ? "Launching a startup instead?" : "Back to meems"}
+      </button>
+      {mode === "MEEM" && <AgentDoor />}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { CURVE_FEE_BPS, LAMPORTS_PER_SOL, splitTrade } from "@meems/protocol/launchpad";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { HookRisks } from "@/components/hook-risks";
 import { formatSol } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -86,8 +87,7 @@ export default function TrustPage(): ReactNode {
       <section className="plain">
         <h2>Audits</h2>
         <p>
-          The code has not been audited yet. We will have it audited independently before real
-          launches open, and publish the reports here.
+          Our code has not had an outside audit yet. When it has, we will publish the reports here.
         </p>
       </section>
 
@@ -96,8 +96,9 @@ export default function TrustPage(): ReactNode {
         <ul className="risks">
           <li>You can lose all of it. Most meemcoins go to nearly nothing.</li>
           <li>Locked liquidity does not hold up a price.</li>
-          <li>A pot can be small or empty.</li>
+          <li>A pot can be small or empty. If nobody holds to zero, it stays with us.</li>
           <li>Clocks and payouts depend on us being up and right.</li>
+          <HookRisks />
         </ul>
         <p className="fine">
           We count page views, trades and launches with page and country. No cookie, wallet or

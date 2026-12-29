@@ -25,7 +25,7 @@ flowchart TB
     dbc["Meteora DBC<br/>dbcij3LW..."]
     damm["Meteora DAMM v2<br/>cpamdpZC..., liquidity locked"]
     hook["Expiry hook<br/>Token-2022, not deployed"]
-    vault["Treasury vault<br/>BqyJoyWP..."]
+    vault["Treasury vault<br/>CcsEbxE5..."]
   end
 
   subgraph ext["External services"]
@@ -153,7 +153,7 @@ sequenceDiagram
   T->>S: planSettlement: holders and expected balances
   T->>R: Read every holder's token balance
   alt Balances readable
-    T->>S: settleRun: allocate pot by balance-time,<br/>creator excluded, dust recorded
+    T->>S: settleRun: share pot among holders to zero,<br/>creator excluded, dust recorded
     T->>S: Coin moves to the graveyard
   else RPC fails
     T->>T: Run stays open, retry in 5 to 60 s

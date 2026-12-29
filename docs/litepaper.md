@@ -1,6 +1,6 @@
 # MEEMS: Timed Runs and Balance-Time Survival Pots for Meemcoins on Solana
 
-**Litepaper, draft of 2026-12-22.** Status: web app deployed against Solana mainnet, launches open. V0 is `SERVER_MANAGED`. The Token-2022 expiry hook is built and proven on a local chain, but it is not audited and not deployed. $MEEMS is not launched. Legal review (D9) is open.
+**Litepaper, draft of 2026-12-22.** Status: web app deployed against Solana mainnet, launches open. V0 is `SERVER_MANAGED`. The Token-2022 expiry hook is built and proven on a local chain, It was deployed and switched on for new launches on 2026-12-29, and has not been audited. $MEEMS is not launched. Legal review (D9) is open.
 
 Every number in this paper comes from the project's own specification and code. Nothing here is a forecast, a price claim or a promise of return.
 
@@ -8,7 +8,7 @@ Every number in this paper comes from the project's own specification and code. 
 
 ## Abstract
 
-A meemcoin is a Solana coin made from a post: an X post, a ratio, a GIF, an image. MEEMS gives each meemcoin a *run*, a fixed period between 15 minutes and a year. While the run is live the coin trades on Meteora's Dynamic Bonding Curve (DBC). At zero, trading closes in MEEMS and a survival pot is split by balance-time among qualifying holders. The pot is paid in SOL from fees actually collected. A dead coin sits in a graveyard until someone pays to restream it. Status titles (King, Survivor) name the people who stay.
+A meemcoin is a Solana coin made from a post: an X post, a ratio, a GIF, an image. MEEMS gives each meemcoin a *run*, a fixed period between 15 minutes and a year. While the run is live the coin trades on Meteora's Dynamic Bonding Curve (DBC). At zero, trading closes in MEEMS and a survival pot is split among the holders who stayed to zero. The pot is paid in SOL from fees actually collected. A dead coin sits in a graveyard until someone pays to restream it. Status titles (King, Survivor) name the people who stay.
 
 We describe the mechanism, give its integer fee and allocation maths, relate it to the TLA+ model checked by TLC, and set out the system architecture and trust model. We also report a simulation whose main result goes against us: as a way to make a crowd hold, the pot is too small in every crowd we tried. It works only as a game for the last few holders. We list what is enforced by MEEMS, what is enforced by Solana programs, and what is still open.
 
@@ -22,7 +22,7 @@ Four problems follow, each with one answer:
 
 | Problem | MEEMS answer |
 | --- | --- |
-| Nobody holds | The pot goes to holders by balance-time. Kings and Survivors are named |
+| Nobody holds | The pot goes only to holders who stay to zero. Kings and Survivors are named |
 | Rugs and blind rugs | Fixed supply, no mint authority, identical published terms, creator excluded from their own titles |
 | Thin liquidity | Every coin is funded by real buyers through the curve and graduates automatically |
 | Dead coins recycled with no edge | A clock, a graveyard and a paid restream that shares the money |
@@ -63,7 +63,7 @@ Each run has a pot, credited only from money that was actually collected:
 - the survival share of the MEEMS fee on buys made in MEEMS;
 - 50% of the restream price, for runs after the first.
 
-At zero the pot is split by balance-time (§4.3). It is paid in SOL, never in $MEEMS.
+At zero the pot is split among the Survivors (§4.3). It is paid in SOL, never in $MEEMS.
 
 ### 3.3 Kings and Survivors
 
@@ -180,19 +180,19 @@ $$
 E_i = \sum_{k} b_i(t_k)\cdot \big|\,[t_k, t_{k+1}) \cap [t_0, T_n)\,\big| \quad \text{over intervals where } Q_i \text{ holds.}
 $$
 
-At settlement the server reads each holder's balance on Solana. If that balance is below the tracked balance, the wallet's exposure for the run is reset to 0, because when it sold is unknown. Shares are then:
+At settlement the server reads each holder's balance on Solana. If that balance is below the tracked balance, the wallet's exposure for the run is reset to 0, because when it sold is unknown. Only Survivors are paid. Their weight $K_i$ is the balance-time of the tokens they still hold: a sale of part of a bag scales the weight earned so far by the share kept, and a full exit resets it. $K_i = 0$ for every wallet that is not a Survivor. Shares are then:
 
 $$
-\text{payout}_i = \left\lfloor \frac{P_n \, E_i}{\sum_j E_j} \right\rfloor, \qquad \rho_n = P_n - \sum_i \text{payout}_i,
+\text{payout}_i = \left\lfloor \frac{P_n \, K_i}{\sum_j K_j} \right\rfloor, \qquad \rho_n = P_n - \sum_i \text{payout}_i,
 $$
 
-so that $\sum_i \text{payout}_i + \rho_n = P_n$. The remainder $\rho_n$ is rounding dust, or the whole pot when nobody qualified. The King is $\arg\max_i E_i$, with ties going to the longer hold and then the address. A wallet with an unbroken hold from $a$ through zero is a Survivor iff $T_n - \max(a, t_0) \ge (T_n - t_0)/2$.
+so that $\sum_i \text{payout}_i + \rho_n = P_n$. The remainder $\rho_n$ is rounding dust, or the whole pot when nobody held to zero. The King is $\arg\max_i E_i$, with ties going to the longer hold and then the address. A wallet with an unbroken hold from $a$ through zero is a Survivor iff $T_n - \max(a, t_0) \ge (T_n - t_0)/2$.
 
-As implemented, balance-time accrued while qualifying counts toward $E_i$ even if the wallet sold before zero. "Hold to zero" is the Survivor rule, not a condition of the payout. See §10.
+If nobody holds to zero, the whole pot is $\rho_n$ and stays in the treasury wallet.
 
 ### 4.4 Expiry hook predicate
 
-Optional and not deployed. A hooked coin is a Token-2022 mint whose DBC config names the expiry hook program. `SetExpiry` writes the stop time $\tau$ once, in the launch transaction. On every transfer, `Execute` enforces
+On for new launches since 2026-12-29. A hooked coin is a Token-2022 mint whose DBC config names the expiry hook program. `SetExpiry` writes the stop time $\tau$ once, in the launch transaction. On every transfer, `Execute` enforces
 
 $$
 \text{allow}(\text{transfer}) \iff \text{record} = \text{PDA}(\texttt{"expiry"}, \text{mint}) \;\wedge\; \text{now} < \tau ,
@@ -265,7 +265,7 @@ flowchart LR
     U -->|"signs launch, buy, sell, restream"| SOL["Solana"]
     SOL --- DBC["Meteora DBC curve"]
     DBC -->|"graduation"| DAMM["DAMM v2 pool, LP locked"]
-    SOL --- HOOK["Expiry hook (optional, not deployed)"]
+    SOL --- HOOK["Expiry hook (on for new launches)"]
     OP["Operator machine with the treasury key"] -->|"collect fees, pay survivors"| SOL
     DO -->|"reads confirmed txs and balances"| RPC
 ```
@@ -419,9 +419,9 @@ A simulation (2026-12-17) tests this thesis: a coin that ends and pays whoever s
 | Survival payouts, fee collection | **Operator**, signing with the treasury key |
 | Stop on every venue (hooked coins, before graduation) | Expiry hook, if deployed |
 
-**Treasury key (D22).** The DBC `feeClaimer` and `leftoverReceiver` are one plain Solana wallet, `BqyJoyWPe7vCuEhWUDkVWhZbvsxXCUjt29iXYkBdQvXN`. Its key is kept on the operator's machine and backed up offline. It is never committed and never stored as a Worker secret. Whoever holds that file controls every collected fee and every unpaid pot. This is an accepted departure from hardware-backed custody, disclosed on the trust page, and mitigated by keeping the balance low through prompt payouts. Moving to a multisig means creating new curve configs.
+**Treasury key (D22).** The DBC `feeClaimer` and `leftoverReceiver` are one plain Solana wallet, `CcsEbxE577WQjvNvqmKtsjf5Sfkco64gR6apcL499Yhe`. Its key is kept on the operator's own machines, outside the repository. It is never committed and never stored as a Worker secret. Whoever holds that file controls every collected fee and every unpaid pot. This is an accepted departure from hardware-backed custody, disclosed on the trust page, and mitigated by keeping the balance low through prompt payouts. Moving to a multisig means creating new curve configs.
 
-**Mainnet configs** (all 48 checks passed, 2026-12-18): QUICK `GTynauVgQ2G1J5UZ64PAqa8UkBtu4soZpubZgdxDoFuc`, STANDARD `3Z7PAbEpse56mdmgk9Cr4rvVJMPcMKTZARgURhue3sGt`, HIGH `2QA2xpQXQn9NMh97UKEL2qC1Lh1TWtjk4MFFYpyw4PS3`.
+**Mainnet configs** (every settings check passed, 2026-12-29): QUICK `6Yb7Weo6rrc4mQTSWZrp9Mwju38ERYWodu5k4A2q62jd`, STANDARD `4KNKdYTGrLzBiifuptNjBQ6BGvZox78edEEhB5yp8txc`, HIGH `6ZyUDbhSZZ52UwW8w6jSdsaARi4kwLd3kkEYwRMLQEbT`.
 
 **Ledger integrity.** A trade is recorded once per signature and must touch exactly one MEEMS coin. Settlement aborts if trades arrive while balances are being read. A wallet whose on-chain balance is short of its tracked position loses that run's exposure.
 
@@ -436,7 +436,7 @@ A simulation (2026-12-17) tests this thesis: a coin that ends and pays whoever s
 | 7 | Design | SOL in the curve stays there after zero, with no refund path | Disclosed on launch screen |
 | 8 | Design | Treasury holds the upgrade key for at most 30 days, then `--final` | Decided; the deploy step enforces it |
 
-The program is 13,264 bytes. Rent is about 0.035 SOL, or about 0.069 SOL with room to upgrade. A proof run executes Meteora's mainnet programs on a local chain, and every line passed against this build. While the upgrade window is open, the trust page must say that MEEMS can still change the hook, and give the date it locks.
+The program is 13,280 bytes. Rent is about 0.035 SOL, or about 0.069 SOL with room to upgrade. A proof run executes Meteora's mainnet programs on a local chain, and every line passed against this build. While the upgrade window is open, the trust page must say that MEEMS can still change the hook, and give the date it locks.
 
 ## 10. Limitations and open questions
 
@@ -445,7 +445,7 @@ The program is 13,264 bytes. Rent is about 0.035 SOL, or about 0.069 SOL with ro
 3. **Hooked coins trap SOL.** After zero nobody can sell, and the SOL stays in the curve for good.
 4. **The MEEMS fee is avoidable** on buys made outside MEEMS. Exchange-fee pot shares still accrue from pool swaps (D24), but swaps after graduation in DAMM v2 are not yet indexed.
 5. **Formal gaps.** The TLA+ model has no transition for run end, trading closed and restream (D17), and none for the on-chain stop. Its `SERVER` model withdraws LP at settlement, which matches the original DAMM design, not curve launches where liquidity stays locked. The hook model is the EVM v4 design, not the Solana Token-2022 hook. TLC was not re-run after D24.
-6. **Payout rule versus copy.** The payout pays every wallet with qualifying balance-time in the run, including wallets that sold before zero. Product copy ("wallets that hold to zero" / "hold to the end") and the simulation's stayers-only payout describe a stricter rule. Which rule is intended should be decided and written down.
+6. **A pot can go unpaid.** When nobody holds to zero the pot stays in the treasury wallet. Rolling it into a later pot is not built. The simulation in §8 did not model the halfway condition.
 7. **Sybil wallets.** One person can hold many wallets. The 0.05 SOL qualifying floor stops dust farming, not splitting.
 8. **Custody.** One treasury key holds fees and unpaid pots (D22). Payouts are manual by the operator.
 9. **Open decisions.** Legal classification of payouts and $MEEMS (D9); non-SOL pairs (D18); live-holder payouts, in the quote asset only (D20); burn rewards beyond badges (D23).

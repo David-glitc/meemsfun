@@ -63,7 +63,7 @@ export function setExpiryInstruction(
     programId: hook,
     keys: [
       { pubkey: payer, isSigner: true, isWritable: true },
-      { pubkey: mint, isSigner: false, isWritable: false },
+      { pubkey: mint, isSigner: true, isWritable: false },
       { pubkey: metas, isSigner: false, isWritable: true },
       { pubkey: record, isSigner: false, isWritable: true },
       { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },

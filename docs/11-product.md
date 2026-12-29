@@ -22,7 +22,7 @@ Average Solana memecoin hold time was 58 seconds in 2026, down from 100 in 2025 
 
 | Problem | Answer |
 | --- | --- |
-| Nobody holds | The pot goes to the wallets that hold to the end. Kings and Survivors are named. |
+| Nobody holds | The pot goes only to the wallets that hold to the end (bought by halfway, still holding at zero). Kings and Survivors are named. |
 | Rugs and blind rugs | Fixed supply, no mint authority, identical published terms, the creator excluded from their own titles. |
 | Thin liquidity | Every coin is funded by real buyers and graduates automatically. |
 | Dead coins recycled with no edge | A clock, a graveyard and a paid restream that shares the money. |

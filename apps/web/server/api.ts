@@ -1259,9 +1259,17 @@ export class Launchpad {
     expected: ReadonlyMap<string, bigint>,
   ): Promise<Map<string, bigint>> {
     const wallets = [...expected.keys()];
+    // Hooked coins keep balances under Token-2022. Looking in the wrong place would cost one more
+    // request per holder, past what a Worker may make.
+    const found = await rpc("getAccountInfo", [
+      mint,
+      { encoding: "base64", commitment: "confirmed" },
+    ]);
+    const account = isRecord(found) ? found["value"] : null;
+    const program = isRecord(account) && account["owner"] === TOKEN_2022 ? TOKEN_2022 : undefined;
     const accounts = await readAccounts(
       rpc,
-      await Promise.all(wallets.map((wallet) => associatedTokenAddress(wallet, mint))),
+      await Promise.all(wallets.map((wallet) => associatedTokenAddress(wallet, mint, program))),
       "jsonParsed",
     );
     const balances = new Map<string, bigint>();

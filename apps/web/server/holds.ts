@@ -21,6 +21,11 @@ export type HoldState = {
   readonly position: Position;
   /** Token base units times seconds held inside the run while qualifying. */
   readonly exposure: bigint;
+  /**
+   * The part of the exposure earned by tokens still held in the same unbroken hold (D25). A sale
+   * takes its share of it away, so only this can be paid.
+   */
+  readonly kept: bigint;
   readonly heldSeconds: number;
   /** Start of the current unbroken qualifying hold. */
   readonly spanFrom: number | null;
@@ -44,6 +49,7 @@ export function replayHold(
 ): HoldState {
   let position = EMPTY_POSITION;
   let exposure = 0n;
+  let kept = 0n;
   let heldSeconds = 0;
   let spanFrom: number | null = null;
   let longestClosed = 0;
@@ -55,6 +61,7 @@ export function replayHold(
     if (spanFrom !== null) {
       const seconds = overlap(last, to, run);
       exposure += position.tokens * BigInt(seconds);
+      kept += position.tokens * BigInt(seconds);
       heldSeconds += seconds;
       if (last < run.endsAt && to >= run.endsAt) {
         heldThroughEndFrom = spanFrom;
@@ -67,7 +74,11 @@ export function replayHold(
     settleTo(event.at);
     if (event.kind === "FILL") {
       soldUntracked ||= event.side === "SELL" && event.tokens > position.tokens;
+      const before = position.tokens;
       position = applyFill(position, event);
+      if (position.tokens < before) {
+        kept = (kept * position.tokens) / before;
+      }
     } else if (event.balance < position.tokens) {
       // When it was sold is unknown, so none of this hold counts.
       position = {
@@ -76,6 +87,7 @@ export function replayHold(
         costLamports: (position.costLamports * event.balance) / position.tokens,
       };
       exposure = 0n;
+      kept = 0n;
       heldSeconds = 0;
       spanFrom = null;
       heldThroughEndFrom = null;
@@ -87,12 +99,14 @@ export function replayHold(
     } else if (spanFrom !== null) {
       longestClosed = Math.max(longestClosed, event.at - spanFrom);
       spanFrom = null;
+      kept = 0n;
     }
   }
   settleTo(Math.max(now, last));
   return {
     position,
     exposure,
+    kept,
     heldSeconds,
     spanFrom,
     longestClosed,

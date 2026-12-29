@@ -332,9 +332,13 @@ What a factory without a hook means, so nothing claims more than it does:
 
 **Cost now (read 2026-12-22, SOL at $57.30):** after the audit fixes the program is 13,264 bytes: rent about 0.035 SOL (about $2), or about 0.069 SOL (about $4) with room to upgrade. The hooked settings account is under 0.01 SOL. Transaction fees for the deploy are a few thousandths of a SOL. Each launch pays about 0.0008 SOL (about $0.05) for the hook's two accounts. Rent comes back if the accounts are closed.
 
+**2026-12-29:** a launch in flight could have its stop time written first by a stranger, so `SetExpiry` now needs the mint's signature. The program is 13,280 bytes. The proof run passes, and the deploy was rehearsed on a local test chain.
+
 **Audit (2026-12-22):** our own review and the pack for an outside firm are in [`audit/expiry-hook.md`](audit/expiry-hook.md). Two medium findings fixed (launch griefing by pre-funding the hook's addresses; device clock skew), one low fixed, both proven in `hook-proof.ts`. **Upgrade key (decided 2026-12-22):** the treasury key (D22) deploys the hook and holds its upgrade key for a window: until the outside audit's fixes are deployed, and at most 30 days after the first deploy. Then `solana program set-upgrade-authority <id> --final` makes it final, and nobody, MEEMS included, can change it again. `go-live.ts hook` refuses any other upgrade key and prints the lock command. While the window is open, `/trust` must say that MEEMS can still change the hook, and the date it locks.
 
 **Must close by:** before Solana launches use it, and before any EVM mainnet deploy (audit). **Owner:** protocol + product.
+
+**Deployed 2026-12-29:** program `CSC2daNvYHbLNRw1oH3HuRyWq8rZU7MzKHiNPXSBRb41`, byte for byte the reviewed build, upgrade key held by the treasury. It must be made final by **2027-01-28**. The outside audit has not been done. **Switched on for new launches 2026-12-29** (hooked settings `G1niSBgP2wBHR1XMY9DuUV9u24xqJe8kL4fUzWXYbwc6`), after the app's launch, trade and fee claim paths were run against a local copy of mainnet. That run found that fee claims on hooked coins need Meteora's second claim call; fixed.
 
 ## D22. Who holds the treasury
 
@@ -351,6 +355,8 @@ What a factory without a hook means, so nothing claims more than it does:
 **Recommendation:** A for fees plus B for pots, with a per-payout cap and a daily limit.
 
 **Decided (2026-12-18, product owner):** one plain Solana key on the operator's machine is the treasury. It receives MEEMS fees, holds survival pots and signs payouts. Accepted risk: that machine or its backup leaking loses every collected fee and unpaid pot. This departs from AGENTS.md rule 8 for the treasury only. Mitigations: offline backup, prompt payouts, `/trust` discloses it. Revisit (multisig or KMS) once volume makes the held balance material.
+
+**2026-12-29:** the treasury was replaced with `CcsEbxE577WQjvNvqmKtsjf5Sfkco64gR6apcL499Yhe` and new curve settings were made for it. The earlier wallet, `BqyJoyWPe7vCuEhWUDkVWhZbvsxXCUjt29iXYkBdQvXN`, and fees from coins launched before the switch stay with whoever holds its key.
 
 ## D23. A burn route: burn a meemcoin for a badge
 
@@ -380,3 +386,16 @@ What a factory without a hook means, so nothing claims more than it does:
 **Formal model:** `MEEMS.tla` models a trade as one transition that adds a non-negative survival amount to the open run's pot; where the trade was made is not modelled, so no new transition or invariant is needed. TLC was not re-run (no Java on this machine).
 
 **Not covered:** swaps after graduation happen in DAMM v2, whose fees the treasury also collects from the locked position; indexing those is follow-up work.
+
+## D25. Only holders to zero are paid from the pot
+
+**Decided (2026-12-29, product owner).** A wallet is paid only if it is a Survivor: it has held a qualifying position without a break from at least halfway through the run up to zero. This replaces paying every wallet with balance-time, which also paid wallets that had sold.
+
+**Weight.** The balance-time of the tokens still held. A sale removes the same share of the balance-time earned so far (`kept = floor(kept * after / before)`), so selling most of a bag just before zero keeps only the remainder's history. A full exit, or a drop below the qualifying floor, resets it to zero.
+
+**Accounting identity:** `sum(payouts) + remainder = pot`, unchanged. When nobody holds to zero the whole pot is the remainder: it is recorded on the run and stays in the treasury wallet. Rolling it into a later pot is not built.
+
+**Unchanged.** King is still the most balance-time in the run, and is a title only. Runs already settled keep their payouts.
+
+**Formal model:** `MEEMS.tla` constrains how much is allocated and claimed (`RewardSolvency`, `NoDoubleClaim`), not which wallets qualify, so no transition or invariant changes.
+

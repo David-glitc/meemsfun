@@ -1,5 +1,7 @@
 /** Creator fees: what the curve still holds, plus the locked pool position after graduation. */
+
 import { CpAmm, getTokenProgram, getUnClaimLpFee } from "@meteora-ag/cp-amm-sdk";
+import { TOKEN_2022_PROGRAM_ID } from "@solana/spl-token";
 import { type Connection, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import BN from "bn.js";
 import type { Coin } from "../launchpad/types.ts";
@@ -50,13 +52,18 @@ export async function claimInstructions(
   }
   const instructions: TransactionInstruction[] = [];
   if (!pool.poolState.creatorQuoteFee.isZero()) {
-    const claim = await client.creator.claimCreatorTradingFee({
+    const params = {
       creator,
       payer: creator,
       pool: new PublicKey(coin.poolAddress),
       maxBaseAmount: new BN(0),
       maxQuoteAmount: pool.poolState.creatorQuoteFee,
-    });
+    };
+    // Hooked coins (D21) are Token-2022 and have their own claim call.
+    const mint = await connection.getAccountInfo(pool.poolState.baseMint);
+    const claim = mint?.owner.equals(TOKEN_2022_PROGRAM_ID)
+      ? await client.creator.claimCreatorTradingFee2({ ...params, receiver: creator })
+      : await client.creator.claimCreatorTradingFee(params);
     instructions.push(...claim.instructions);
   }
   if (graduatedPool) {

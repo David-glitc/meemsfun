@@ -49,7 +49,7 @@ const NAMES = [
 ] as const;
 type KeyName = (typeof NAMES)[number];
 /** Covers the three settings accounts and the fee account, with room to spare. */
-const OPERATOR_NEEDS = 0.1 * LAMPORTS_PER_SOL;
+const OPERATOR_NEEDS = 0.02 * LAMPORTS_PER_SOL;
 
 const say = (text: string) => process.stdout.write(`${text}\n`);
 const sol = (lamports: number | bigint) => (Number(lamports) / LAMPORTS_PER_SOL).toFixed(4);

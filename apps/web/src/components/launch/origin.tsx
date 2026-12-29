@@ -228,6 +228,15 @@ export function MeemOrigin({
           maxLength={500}
           placeholder="Paste a post, or type the joke"
           value={words}
+          onPaste={(event) => {
+            const pasted = event.clipboardData.getData("text").trim();
+            // A link pasted into an empty box needs no second tap.
+            if (words === "" && classifyOrigin(pasted).url) {
+              event.preventDefault();
+              setWords(pasted);
+              read.mutate(pasted);
+            }
+          }}
           onChange={(event) => {
             setWords(event.target.value);
             read.reset();

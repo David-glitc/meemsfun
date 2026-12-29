@@ -1,5 +1,7 @@
 /** The Squads v4 treasury: addresses, creation, and spending through approved vault transactions. */
+
 import { DynamicBondingCurveClient } from "@meteora-ag/dynamic-bonding-curve-sdk";
+import { TOKEN_2022_PROGRAM_ID } from "@solana/spl-token";
 import type { Connection, TransactionInstruction } from "@solana/web3.js";
 import { PublicKey, SystemProgram, TransactionMessage } from "@solana/web3.js";
 import * as multisig from "@sqds/multisig";
@@ -129,13 +131,23 @@ export async function claimCurveFees(
   if (!found) {
     throw new Error(`No curve at ${pool.toBase58()}`);
   }
+  // A coin launched under an earlier treasury pays that key, not this one, so there is nothing to claim.
+  const settings = await client.state.getPoolConfig(found.poolState.config);
+  if (!settings?.feeClaimer.equals(vault)) {
+    return { owed: 0n, instructions: [] };
+  }
   const { partnerQuoteFee } = found.poolState;
-  const claim = await client.partner.claimPartnerTradingFee({
+  const params = {
     feeClaimer: vault,
     payer: vault,
     pool,
     maxBaseAmount: new BN(0),
     maxQuoteAmount: partnerQuoteFee,
-  });
+  };
+  // Hooked coins (D21) are Token-2022 and have their own claim call.
+  const mint = await connection.getAccountInfo(found.poolState.baseMint);
+  const claim = mint?.owner.equals(TOKEN_2022_PROGRAM_ID)
+    ? await client.partner.claimPartnerTradingFee2({ ...params, receiver: vault })
+    : await client.partner.claimPartnerTradingFee(params);
   return { owed: BigInt(partnerQuoteFee.toString()), instructions: claim.instructions };
 }

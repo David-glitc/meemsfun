@@ -51,7 +51,7 @@ function Source({ children }: { readonly children: ReactNode }): ReactNode {
 
 const SOLUTION = [
   ["The run", "Every meemcoin gets a clock, from 15 minutes to a year."],
-  ["The survival pot", "Fees fill a pot. Wallets that hold to zero share it, in SOL."],
+  ["The survival pot", "Fees fill a pot. Only wallets that hold to zero share it, in SOL."],
   ["The graveyard", "At zero, trading closes in MEEMS and the coin is laid to rest."],
   ["The restream", "Anybody can pay to bring it back for another run."],
 ] as const;

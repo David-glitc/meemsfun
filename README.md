@@ -15,7 +15,7 @@ MEEMS is a Solana launchpad for **meemcoins**. A meemcoin is a coin made from a 
 Each meemcoin gets:
 
 - a **run**: a clock chosen at launch, from 15 minutes to a year;
-- a **survival pot**: a share of the fees the coin actually collected, paid in SOL to the wallets that hold to zero, by balance-time;
+- a **survival pot**: a share of the fees the coin actually collected, paid in SOL only to the wallets that hold to zero, by the balance-time of what they still hold;
 - a **graveyard**: at zero the run ends and MEEMS closes trading for it;
 - a **restream**: anybody can pay to bring a dead coin back for another run.
 
@@ -53,7 +53,7 @@ What we do not claim: that the coin is destroyed at zero, that there is exit liq
 2. **Launch.** One transaction, signed by the creator's wallet: create the Meteora DBC pool on a MEEMS config, plus an optional first buy, so nobody can trade in between. The server reads the confirmed transaction and lists the coin only if it uses a MEEMS config and metadata made on meems.fun.
 3. **Trade.** Buys and sells go straight to the curve from the user's wallet. Buys made in MEEMS add a 2.75% MEEMS fee as transfers in the same transaction. The server records a trade only after reading it on chain. Swaps made on the coin's pool from other apps are also read and count for hold-time and the pot (D24).
 4. **Hold.** Each wallet's balance-time is tracked per run. The King of a coin is the wallet with the most balance-time in the current run.
-5. **Zero.** The run ends. MEEMS stops quoting, building and listing trades for the coin. The server reads every holder's on-chain balance, allocates the pot by balance-time, and moves the coin to the graveyard. The operator then pays survivors in SOL from the treasury.
+5. **Zero.** The run ends. MEEMS stops quoting, building and listing trades for the coin. The server reads every holder's on-chain balance, shares the pot among the wallets that held to zero, and moves the coin to the graveyard. The operator then pays survivors in SOL from the treasury.
 6. **Restream.** Anybody pays 0.25 SOL (doubling each time, capped at 8 SOL) to start a new run. The payment and a memo are in one transaction; the server starts the run only after verifying it.
 
 The curve and the locked pool still exist on Solana after zero, so the token can still trade elsewhere. MEEMS says this on [`/trust`](https://meems.fun/trust).
@@ -83,7 +83,7 @@ Built and live on meems.fun:
 - `/trust`: the trust model, fees and treasury address, stated plainly.
 - An operator tool (`scripts/go-live.ts`) for setup, fee collection, payouts and reports.
 
-Built, proven locally, not deployed:
+Live for new launches since 2026-12-29, not audited:
 
 - A Token-2022 expiry hook that refuses every transfer of a coin after its stop time, on any venue, while it is on its curve ([docs/audit/expiry-hook.md](docs/audit/expiry-hook.md)).
 - An EVM launch factory ([contracts/](contracts)), unaudited and not broadcast.
@@ -105,12 +105,12 @@ Read live from [`https://meems.fun/api/config`](https://meems.fun/api/config), a
 
 | Account | Address | Notes |
 | --- | --- | --- |
-| Treasury vault | `BqyJoyWPe7vCuEhWUDkVWhZbvsxXCUjt29iXYkBdQvXN` | DBC `feeClaimer` and `leftoverReceiver`. Holds MEEMS fees and unpaid survival pots (D22). |
-| DBC config `HIGH` (default) | `2QA2xpQXQn9NMh97UKEL2qC1Lh1TWtjk4MFFYpyw4PS3` | Graduates at 200 SOL. Every new launch uses it. |
-| DBC config `STANDARD` | `3Z7PAbEpse56mdmgk9Cr4rvVJMPcMKTZARgURhue3sGt` | Graduates at 85 SOL. |
-| DBC config `QUICK` | `GTynauVgQ2G1J5UZ64PAqa8UkBtu4soZpubZgdxDoFuc` | Graduates at 30 SOL. |
-| Jupiter fee account | `6mAuRrM2qHZ9a2KqYDjSgPjoeG8BRpuESL7ujDnBJZ3m` | Receives the 1% fee on swaps of other launchpads' coins made in MEEMS. |
-| Expiry hook program | not deployed | |
+| Treasury vault | `CcsEbxE577WQjvNvqmKtsjf5Sfkco64gR6apcL499Yhe` | DBC `feeClaimer` and `leftoverReceiver`. Holds MEEMS fees and unpaid survival pots (D22). |
+| DBC config `HIGH` (default) | `6ZyUDbhSZZ52UwW8w6jSdsaARi4kwLd3kkEYwRMLQEbT` | Graduates at 200 SOL. Every new launch uses it. |
+| DBC config `STANDARD` | `4KNKdYTGrLzBiifuptNjBQ6BGvZox78edEEhB5yp8txc` | Graduates at 85 SOL. |
+| DBC config `QUICK` | `6Yb7Weo6rrc4mQTSWZrp9Mwju38ERYWodu5k4A2q62jd` | Graduates at 30 SOL. |
+| Jupiter fee account | `5DVkoacSMQjFkw9y8F2cQixfiGDjEVb5HMrp6SW4m6yE` | Receives the 1% fee on swaps of other launchpads' coins made in MEEMS. |
+| Expiry hook program | `CSC2daNvYHbLNRw1oH3HuRyWq8rZU7MzKHiNPXSBRb41` | On for new launches, not audited. Upgrade key open until 2027-01-28. |
 | $MEEMS mint | after token launch | |
 
 All three configs were created and read back on 2026-12-18 and show 0% unlocked liquidity.
@@ -296,7 +296,7 @@ apps/web               Next.js static export + Cloudflare Worker (worker.ts)
   src/lib/solana/      Launch, curve, swap, claim, restream, burn, treasury, go-live
   demo/                Local demo server, film recorder, expiry-hook proof
 packages/protocol      Pure maths: fees, rewards, lifecycle, invariants, simulator
-programs/expiry-hook   Token-2022 transfer hook (Pinocchio). Not audited, not deployed
+programs/expiry-hook   Token-2022 transfer hook (Pinocchio). Not audited
 contracts/             EVM launcher (Foundry). Not audited, not broadcast
 scripts/               ci.sh, go-live.ts (operator tool), thesis.ts (simulation), devnet proofs
 docs/                  Specification, decisions, audit pack, formal model, design system
@@ -316,9 +316,9 @@ Start with [docs/11-product.md](docs/11-product.md), [docs/10-launchpad.md](docs
 - Survival rewards are paid in SOL from fees actually collected, never in $MEEMS. The server computes them; the operator pays them.
 - Every coin has a fixed supply, revoked mint authority and immutable metadata.
 
-**Treasury key (D22).** The treasury is one plain Solana key, kept as one file on the operator's machine outside this repository, with an offline backup. Whoever holds it controls every collected fee and every unpaid survival pot. We keep the balance low by paying out promptly. `/trust` discloses this. A move to a multisig or KMS is planned once balances are material.
+**Treasury key (D22).** The treasury is one plain Solana key, kept as a file on the operator's own machines, outside this repository. Whoever holds it controls every collected fee and every unpaid survival pot. We keep the balance low by paying out promptly. `/trust` discloses this. A move to a multisig or KMS is planned once balances are material.
 
-**Expiry hook.** Not audited and not deployed. Our own review fixed two medium findings and one low ([docs/audit/expiry-hook.md](docs/audit/expiry-hook.md)). When deployed, the treasury key holds its upgrade key until the audit's fixes ship, at most 30 days, and then it is made final. On hooked coins the SOL in the curve stays there after zero, and graduated coins keep trading; the launch screen says so.
+**Expiry hook.** Deployed 2026-12-29, not audited. Our own review fixed two medium findings and one low ([docs/audit/expiry-hook.md](docs/audit/expiry-hook.md)). The treasury key holds its upgrade key until the audit's fixes ship, and no later than 2027-01-28, and then it is made final. On hooked coins the SOL in the curve stays there after zero, and graduated coins keep trading; the launch screen says so.
 
 **Server.** Writes accept only same-origin requests and are rate limited. Every launch, trade, restream and burn is accepted only after the server reads the confirmed transaction on chain. No secrets are stored in this repository.
 

@@ -258,8 +258,8 @@ export function EarnPage(): ReactNode {
           >
             <h3>Hold to zero</h3>
             <p>
-              Every buy here feeds the coin&apos;s pot. Be in by halfway, don&apos;t sell, and you
-              split it at zero. The more you hold and the longer you hold it, the bigger your cut.
+              Every buy here feeds the coin&apos;s pot. Be in by halfway, hold to zero, and you
+              split it with the others who did. Tokens you sell stop counting.
             </p>
             <span className="fact-go">Find a coin</span>
             <Toy name="crown" />

@@ -893,6 +893,16 @@ describe("balance-time", () => {
     expect(dust).toMatchObject({ spanFrom: null, exposure: 0n });
   });
 
+  test("only what is still held at zero can be paid (D25)", () => {
+    const half = replayHold([buy(1_000, 10n), sold(1_500, 5n)], run, 2_000);
+    expect(half.exposure).toBe(10n * 500n + 5n * 500n);
+    expect(half.kept).toBe(5n * 1_000n);
+    const gone = replayHold([buy(1_000, 10n), sold(1_900, 10n)], run, 2_000);
+    expect(gone).toMatchObject({ kept: 0n, heldThroughEndFrom: null });
+    const back = replayHold([buy(1_000, 10n), sold(1_300, 10n), buy(1_400, 10n)], run, 2_000);
+    expect(back.kept).toBe(10n * 600n);
+  });
+
   test("pot identity: payouts plus remainder equal the pot", () => {
     for (const pot of [0n, 1n, 100n, 12_345_678_901n]) {
       for (const exposures of [[], [0n], [1n, 1n, 1n], [7n, 11n, 10n ** 30n]]) {

@@ -22,17 +22,17 @@
   // Launches open on mainnet only when the vault, both curve configs and LAUNCHES_OPEN="true" are set.
   "vars": {
     "SOLANA_CLUSTER": "mainnet-beta",
-    "MEEMS_TREASURY_VAULT": "BqyJoyWPe7vCuEhWUDkVWhZbvsxXCUjt29iXYkBdQvXN",
-    "MEEMS_DBC_QUICK": "GTynauVgQ2G1J5UZ64PAqa8UkBtu4soZpubZgdxDoFuc",
-    "MEEMS_DBC_STANDARD": "3Z7PAbEpse56mdmgk9Cr4rvVJMPcMKTZARgURhue3sGt",
-    "MEEMS_DBC_HIGH": "2QA2xpQXQn9NMh97UKEL2qC1Lh1TWtjk4MFFYpyw4PS3",
+    "MEEMS_TREASURY_VAULT": "CcsEbxE577WQjvNvqmKtsjf5Sfkco64gR6apcL499Yhe",
+    "MEEMS_DBC_QUICK": "6Yb7Weo6rrc4mQTSWZrp9Mwju38ERYWodu5k4A2q62jd",
+    "MEEMS_DBC_STANDARD": "4KNKdYTGrLzBiifuptNjBQ6BGvZox78edEEhB5yp8txc",
+    "MEEMS_DBC_HIGH": "6ZyUDbhSZZ52UwW8w6jSdsaARi4kwLd3kkEYwRMLQEbT",
     // D21: set by `bun scripts/go-live.ts hook` once the expiry hook is deployed. Empty means off.
-    "MEEMS_HOOK_PROGRAM": "",
-    "MEEMS_DBC_HOOK": "",
+    "MEEMS_HOOK_PROGRAM": "CSC2daNvYHbLNRw1oH3HuRyWq8rZU7MzKHiNPXSBRb41",
+    "MEEMS_DBC_HOOK": "G1niSBgP2wBHR1XMY9DuUV9u24xqJe8kL4fUzWXYbwc6",
     "MEEM_MINT": "",
     "PRIVY_APP_ID": "cmx7t625m00mf0glecnsk4dq2",
     "LAUNCHES_OPEN": "true",
-    "SWAP_FEE_ACCOUNT": "6mAuRrM2qHZ9a2KqYDjSgPjoeG8BRpuESL7ujDnBJZ3m"
+    "SWAP_FEE_ACCOUNT": "5DVkoacSMQjFkw9y8F2cQixfiGDjEVb5HMrp6SW4m6yE"
   },
   "routes": [
     {

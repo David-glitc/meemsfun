@@ -58,7 +58,7 @@ export default function GraveyardPage(): ReactNode {
           </Link>
         </div>
         <p className="quiet">
-          Closing is MEEMS policy. The token still exists on Solana.{" "}
+          At zero, trading here closes. The token still exists on Solana.{" "}
           <Link
             href="/trust"
             className="inline-link"

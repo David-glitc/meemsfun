@@ -165,7 +165,7 @@ async function launch(label: string, runSeconds: number) {
     programId: HOOK,
     keys: [
       { pubkey: creator.publicKey, isSigner: true, isWritable: true },
-      { pubkey: mint.publicKey, isSigner: false, isWritable: false },
+      { pubkey: mint.publicKey, isSigner: true, isWritable: false },
       { pubkey: metas, isSigner: false, isWritable: true },
       { pubkey: record, isSigner: false, isWritable: true },
       { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
@@ -406,11 +406,30 @@ say("\n4. Griefing: someone pre-funds the hook's addresses for a coin before it 
   );
   check("the launch still goes through", await send(creator, launchIxs, [mint]), "went through");
   const expiryAgain = setExpiryInstruction(HOOK, mint.publicKey, bob.publicKey, now() + 999_999);
-  check("nobody can set the stop time a second time", await send(bob, [expiryAgain]), "refused");
+  check(
+    "nobody can set the stop time a second time",
+    await send(bob, [expiryAgain], [mint]),
+    "refused",
+  );
   warp(3_601);
   check(
     "it still stops at zero",
     await walletSend(creator, bob.publicKey, mint.publicKey, 1n),
     "refused",
   );
+}
+
+say("\n5. Front-running: a stranger tries to set a coin's stop time before its launch lands");
+{
+  const mint = Keypair.generate();
+  const early = setExpiryInstruction(HOOK, mint.publicKey, bob.publicKey, now());
+  const unsigned = new TransactionInstruction({
+    programId: HOOK,
+    keys: early.keys.map((key) => ({
+      ...key,
+      isSigner: key.pubkey.equals(bob.publicKey),
+    })),
+    data: early.data,
+  });
+  check("without the mint's key it is refused", await send(bob, [unsigned]), "refused");
 }

@@ -155,7 +155,7 @@ fn execute(program_id: &Pubkey, accounts: &[AccountInfo]) -> ProgramResult {
 }
 
 /// Cold path (once per launch): creates the `extra-account-metas` PDA (51B) and `expiry` PDA (9B).
-/// Accounts: `[0] payer (signer, writable), [1] mint, [2] metas (writable), [3] record (writable), [4] system`
+/// Accounts: `[0] payer (signer, writable), [1] mint (signer), [2] metas (writable), [3] record (writable), [4] system`
 #[cold]
 fn set_expiry(program_id: &Pubkey, accounts: &[AccountInfo], expiry: i64) -> ProgramResult {
     if accounts.len() < 5 {
@@ -167,7 +167,9 @@ fn set_expiry(program_id: &Pubkey, accounts: &[AccountInfo], expiry: i64) -> Pro
     let record = &accounts[3];
     let system = &accounts[4];
 
-    if !payer.is_signer() {
+    // Only whoever holds the mint's key may set its stop time, so nobody who sees a launch in
+    // flight can set it first. The mint already signs the launch transaction.
+    if !payer.is_signer() || !mint.is_signer() {
         return Err(HookError::NotSigner.into());
     }
 

@@ -829,15 +829,18 @@ export class Store {
       if (numOrNull(row, "finalised_at") !== null) {
         return true;
       }
-      const ranked = rankHolders(states);
-      const { payouts, remainder } = allocatePot(
-        big(row, "pot"),
-        ranked.map((s) => s.exposure),
-      );
-      ranked.forEach((s, i) => {
+      // D25: only holders to zero are paid. King stays a title for the most balance-time.
+      const ranked = rankHolders(states).map((s) => {
         const from = s.state.heldThroughEndFrom;
         const survived =
           from !== null && survivedRun({ from, to: null }, window.startedAt, window.endsAt);
+        return { ...s, survived };
+      });
+      const { payouts, remainder } = allocatePot(
+        big(row, "pot"),
+        ranked.map((s) => (s.survived ? s.state.kept : 0n)),
+      );
+      ranked.forEach((s, i) => {
         this.db.all(
           "INSERT INTO results VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
           plan.mint,
@@ -845,7 +848,7 @@ export class Store {
           s.wallet,
           s.exposure.toString(),
           s.heldSeconds,
-          survived ? 1 : 0,
+          s.survived ? 1 : 0,
           i === 0 ? 1 : 0,
           (payouts[i] ?? 0n).toString(),
         );
