@@ -72,6 +72,9 @@ async function recentFees(
   }
 }
 
+/** The network ran the transaction and it failed, so it was not sent. */
+class SimulationFailedError extends Error {}
+
 export async function simulate(
   connection: Connection,
   transaction: VersionedTransaction,
@@ -82,7 +85,7 @@ export async function simulate(
     commitment: "confirmed",
   });
   if (value.err) {
-    throw new Error(explainFailure(value.err, value.logs ?? []));
+    throw new SimulationFailedError(explainFailure(value.err, value.logs ?? []));
   }
   return value.unitsConsumed ?? MAX_UNITS;
 }
@@ -161,6 +164,25 @@ async function confirm(
   }
 }
 
+/**
+ * The node that checks a send can lag behind the one that gave the blockhash, and then refuses it
+ * without running anything, often without saying why. So when no program ran, check the signed
+ * transaction ourselves: a real fault is thrown with its reason, and a sound one is sent without
+ * that node's check.
+ */
+async function broadcast(connection: Connection, signed: VersionedTransaction): Promise<void> {
+  const raw = signed.serialize();
+  try {
+    await connection.sendRawTransaction(raw, { maxRetries: 0, preflightCommitment: "confirmed" });
+  } catch (error) {
+    if (!(error instanceof SendTransactionError) || (error.logs?.length ?? 0) > 0) {
+      throw error;
+    }
+    await simulate(connection, signed);
+    await connection.sendRawTransaction(raw, { maxRetries: 0, skipPreflight: true });
+  }
+}
+
 /** Signs with the wallet first and any in-memory keys second, as wallets may add guard checks. */
 export async function signAndSend(
   connection: Connection,
@@ -195,12 +217,12 @@ export async function signAndSend(
 
   onStep?.("SEND");
   try {
-    await connection.sendRawTransaction(raw, { maxRetries: 0, preflightCommitment: "confirmed" });
+    await broadcast(connection, signed);
   } catch (error) {
     if (error instanceof SendTransactionError) {
       throw new Error(explainFailure(error.message, error.logs ?? []));
     }
-    if (error instanceof RpcRefusedError) {
+    if (error instanceof RpcRefusedError || error instanceof SimulationFailedError) {
       throw error;
     }
     // The connection dropped, so it may have been sent. Look for the signature before judging.

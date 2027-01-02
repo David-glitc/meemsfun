@@ -25,7 +25,7 @@ const RULES: readonly (readonly [RegExp, string])[] = [
     /AccountNotFound|no record of a prior credit/i,
     "This wallet has no SOL yet. Add some for the amount and network fees.",
   ],
-  [/BlockhashNotFound|block height exceeded/i, "This took too long to sign. Try again."],
+  [/blockhash ?not ?found|block height exceeded/i, "This took too long to sign. Try again."],
   [
     /PoolIsCompleted|PoolIsIncompleted|BondingCurveComplete/i,
     "This curve is full and is moving to its pool.",
@@ -40,9 +40,26 @@ export function explainFailure(err: unknown, logs: readonly string[] = []): stri
     return known[1];
   }
   const program = /Error Message: ([^\n]+)/.exec(text)?.[1];
-  return program
-    ? `Solana rejected this: ${program.replace(/\.$/, "")}.`
+  if (program) {
+    return `Solana rejected this: ${program.replace(/\.$/, "")}.`;
+  }
+  // Never swallow the cause: without it a failed launch cannot be diagnosed.
+  const reason = shortReason(err);
+  return reason
+    ? `Solana rejected this transaction: ${reason}. Nothing was sent.`
     : "Solana rejected this transaction. Nothing was sent.";
+}
+
+/** The network's own words on one line, without the log dump a send error carries. */
+function shortReason(err: unknown): string {
+  const raw = typeof err === "string" ? err : (JSON.stringify(err) ?? "");
+  const message = /Message: ([\s\S]*?)(?:\s*Logs:|\s*Catch the|$)/.exec(raw)?.[1] ?? raw;
+  return message
+    .replace(/^Transaction simulation failed: /, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\.+$/, "")
+    .slice(0, 160);
 }
 
 export function explainWalletError(error: unknown): Error {

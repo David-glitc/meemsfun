@@ -1,4 +1,5 @@
 /** Solana access through the same-origin Worker proxy, so the RPC key never reaches the browser. */
+import "./buffer-bigint.ts";
 import { Connection } from "@solana/web3.js";
 import type { PublicConfig } from "../launchpad/types.ts";
 

@@ -7,6 +7,7 @@ import { AlertButton } from "@/components/alert-button";
 import { Money } from "@/components/money";
 import { useSignIn } from "@/components/privy-wallet";
 import { SpendField, useSpend } from "@/components/spend";
+import { TradeDone } from "@/components/trade-done";
 import { TradeSettings, TradeSettingsSummary } from "@/components/trade-settings";
 import { configQuery, tradesQuery } from "@/lib/api";
 import { lifeAt, useNowSeconds } from "@/lib/clock";
@@ -259,11 +260,41 @@ export function TradePanel({ coin, side: startSide, copiedFrom }: TradePanelProp
       track("trade");
       setAmount("");
       spend.clear();
-      void client.invalidateQueries({ queryKey: ["coin", coin.mint] });
-      void client.invalidateQueries({ queryKey: ["balance", wallet] });
-      void client.invalidateQueries({ queryKey: ["held", wallet, coin.mint] });
+      const refresh = () => {
+        for (const queryKey of [
+          ["coin", coin.mint],
+          ["balance", wallet],
+          ["held", wallet, coin.mint],
+          ["profile", wallet],
+        ]) {
+          void client.invalidateQueries({ queryKey });
+        }
+      };
+      // The node answering a balance can be a few seconds behind the trade, so ask again.
+      refresh();
+      setTimeout(refresh, 3_000);
+      setTimeout(refresh, 9_000);
     },
   });
+
+  if (order.isSuccess && decimals.data !== undefined) {
+    return (
+      <div className="trade">
+        <TradeDone
+          quote={order.variables.quote}
+          symbol={coin.symbol}
+          decimals={decimals.data}
+          held={held.data}
+          solHeld={solHeld}
+          updating={held.isFetching}
+          href={explorerTx(order.data.signature, coin)}
+          onAgain={() => order.reset()}
+        >
+          {order.variables.quote.side === "BUY" && !dead && <AlertButton coin={coin} />}
+        </TradeDone>
+      </div>
+    );
+  }
 
   if (dead) {
     return (
@@ -478,20 +509,6 @@ export function TradePanel({ coin, side: startSide, copiedFrom }: TradePanelProp
             )}
           </p>
         )}
-        {order.isSuccess && (
-          <p>
-            Confirmed on Solana.{" "}
-            <a
-              href={explorerTx(order.data.signature, coin)}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-link"
-            >
-              See the transaction
-            </a>
-          </p>
-        )}
-        {order.isSuccess && order.data && side === "BUY" && <AlertButton coin={coin} />}
       </div>
 
       <p className="fine">

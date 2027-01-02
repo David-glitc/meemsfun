@@ -2770,3 +2770,63 @@
   padding: 0;
   border: 0;
 }
+
+.trade-done {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.trade-done .facts,
+.trade-done .btn {
+  justify-self: stretch;
+  margin-top: var(--space-3);
+  text-align: start;
+}
+
+.trade-done .btn {
+  text-align: center;
+}
+
+.trade-done .facts[data-updating="true"] dd {
+  opacity: 0.55;
+}
+
+.trade-done-mark {
+  width: 64px;
+  height: 64px;
+  fill: var(--signal-live);
+  animation: trade-done-pop 320ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.trade-done-mark path {
+  fill: none;
+  stroke: #0b0b0c;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trade-done-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.trade-done-amount {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+@keyframes trade-done-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trade-done-mark {
+    animation: none;
+  }
+}
